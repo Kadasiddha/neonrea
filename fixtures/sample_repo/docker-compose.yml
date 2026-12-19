@@ -1,0 +1,16 @@
+# Invented fixture for NeonREA tests; never started. All values are fake.
+services:
+  app:
+    build: .
+    image: lantern/garden-app:0.3.0
+    ports:
+      - "8000:8000"
+    environment:
+      DB_PASSWORD: FAKE-COMPOSE-PASSWORD-MARKER
+      APP_MODE: fixture
+    depends_on:
+      - cache
+  cache:
+    image: redis
+    environment:
+      - CACHE_AUTH=FAKE-COMPOSE-TOKEN-MARKER

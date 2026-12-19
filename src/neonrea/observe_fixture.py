@@ -296,6 +296,7 @@ class SiteModel:
     # Browser observation (R2, optional)
     browser: dict[str, dict] = field(default_factory=dict)  # url -> {"evidence", "rendered_containers", ...}
     browser_requests_evidence: str | None = None
+    browser_network: dict | None = None  # resource inventory / API surface summary (observe_browser)
     executor_evidence: list[str] = field(default_factory=list)
     robots: object | None = None  # robots policy from HTTP observation (has .allows(url) and .mode)
     repo: object | None = None  # RepoModel for "local_repo" targets (see observe_repo)

@@ -18,6 +18,12 @@ POLICY = [
     "Suggestions are for an independent implementation. Do not reproduce the observed interface, text, levels or assets.",
     "No scanning, exploit execution, form submission or model inference was performed.",
 ]
+NO_INFERENCE_POLICY = "No scanning, exploit execution, form submission or model inference was performed."
+AI_POLICY = (
+    "No scanning, exploit execution or form submission was performed. Model inference was limited to an optional, "
+    "user-run loopback model (or offline fixture) given only the redacted report; its claims are listed separately as inferred."
+)
+AI_KINDS = ("architecture", "risk", "question")
 REPO_POLICY = [
     "Repository audit: files were listed without following symbolic links; secret-like files were recorded by name only and never opened.",
     "Only dependency names and version specifiers were taken from manifests; URLs were reduced to host and path with credentials removed.",
@@ -77,6 +83,51 @@ def _type_errors(report: dict[str, Any]) -> list[str]:
     for sg in report["suggestions"]:
         if "based_on" in sg and not _is_str_list(sg["based_on"]):
             errors.append(f"suggestion {sg.get('id')!s:.40} based_on must be a list of strings")
+    if "ai" in report and not isinstance(report["ai"], dict):
+        errors.append("'ai' must be an object")
+    if "ai_findings" in report:
+        if not isinstance(report["ai_findings"], list) or not all(isinstance(a, dict) for a in report["ai_findings"]):
+            errors.append("'ai_findings' must be a list of objects")
+        else:
+            for a in report["ai_findings"]:
+                for key in ("id", "claim", "basis", "kind", "confidence"):
+                    if not isinstance(a.get(key), str):
+                        errors.append(f"AI finding {a.get('id')!s:.40} '{key}' must be a string")
+                if not _is_str_list(a.get("evidence_ids")):
+                    errors.append(f"AI finding {a.get('id')!s:.40} evidence_ids must be a list of strings")
+    return errors
+
+
+def _ai_errors(report: dict[str, Any], evidence_ids: set) -> list[str]:
+    """AI-assisted claims are optional; when present they must be inferred, model-based and grounded."""
+    errors: list[str] = []
+    ai = report.get("ai")
+    if "ai_findings" in report and ai is None:
+        errors.append("'ai_findings' present without an 'ai' metadata block")
+    if isinstance(ai, dict):
+        if ai.get("enabled") is not True:
+            errors.append("'ai.enabled' must be true when an 'ai' block is present")
+        if "rejected" in ai and not (isinstance(ai["rejected"], list) and all(isinstance(r, dict) for r in ai["rejected"])):
+            errors.append("'ai.rejected' must be a list of objects")
+        if "error" in ai and not isinstance(ai["error"], str):
+            errors.append("'ai.error' must be a string")
+    seen: set[str] = set()
+    for a in report.get("ai_findings", []):
+        aid = a["id"]
+        if not aid.startswith("A") or aid in seen:
+            errors.append(f"AI finding id {aid!s:.40} must be unique and start with 'A'")
+        seen.add(aid)
+        if a["confidence"] != "inferred":
+            errors.append(f"AI finding {aid!s:.40} must be inferred")
+        if not a["basis"].startswith("model:"):
+            errors.append(f"AI finding {aid!s:.40} basis must name the model ('model:<provider>/<model>')")
+        if a["kind"] not in AI_KINDS:
+            errors.append(f"AI finding {aid!s:.40} has invalid kind")
+        if not a["evidence_ids"]:
+            errors.append(f"AI finding {aid!s:.40} cites no evidence")
+        for eid in a["evidence_ids"]:
+            if eid not in evidence_ids:
+                errors.append(f"AI finding {aid!s:.40} cites missing evidence {eid!s:.40}")
     return errors
 
 
@@ -135,11 +186,47 @@ def validate_report(report: Any) -> list[str]:
                 errors.append(f"suggestion {s.get('id')} cites missing finding {fid}")
         if "checklist" in s and not (isinstance(s["checklist"], list) and all(isinstance(c, str) for c in s["checklist"])):
             errors.append(f"suggestion {s.get('id')} checklist must be a list of strings")
+    errors += _ai_errors(report, evidence_ids)
     return errors
+
+
+def attach_ai(report: dict[str, Any], findings: list[dict] | None, meta: dict[str, Any]) -> None:
+    """Add AI results to a built report. With findings=None (AI step failed) only the metadata,
+    including meta['error'], is added. The policy line about model inference is updated."""
+    if findings is not None:
+        report["ai_findings"] = findings
+    report["ai"] = meta
+    report["policy"] = [AI_POLICY if p == NO_INFERENCE_POLICY else p for p in report["policy"]]
 
 
 def _md_escape(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
+
+
+def _ai_markdown(report: dict[str, Any]) -> list[str]:
+    ai = report["ai"]
+    out = [
+        "",
+        "## AI-assisted observations (inferred, local model)",
+        "",
+        f"> Generated by `{_md_escape(str(ai.get('provider')))}` / `{_md_escape(str(ai.get('model')))}` from the redacted report only. "
+        "These are model inferences, not observations: each cites evidence IDs that exist in this report, "
+        "but the model may still be wrong. Check every claim against its evidence before relying on it.",
+        "",
+    ]
+    if ai.get("error"):
+        out.append(f"- The AI step failed and added no claims: {_md_escape(str(ai['error']))}")
+    elif report.get("ai_findings"):
+        out += ["| ID | Kind | Claim | Evidence |", "|---|---|---|---|"]
+        for a in report["ai_findings"]:
+            out.append(f"| {a['id']} | {a['kind']} | {_md_escape(a['claim'])} | {', '.join(a['evidence_ids'])} |")
+    else:
+        out.append("- No grounded claims were accepted.")
+    rejected = ai.get("rejected") or []
+    if rejected:
+        out += ["", f"{len(rejected)} model claim(s) were rejected:", ""]
+        out += [f"- #{r.get('index')}: {_md_escape(str(r.get('reason')))}" for r in rejected]
+    return out
 
 
 def render_markdown(report: dict[str, Any]) -> str:
@@ -166,6 +253,8 @@ def render_markdown(report: dict[str, Any]) -> str:
     for f in report["findings"]:
         claim = f["claim"] + (f" *Basis: {f['basis']}*" if f.get("basis") else "")
         out.append(f"| {f['id']} | {f['category']} | {f['confidence']} | {_md_escape(claim)} | {', '.join(f['evidence_ids'])} |")
+    if isinstance(report.get("ai"), dict):
+        out += _ai_markdown(report)
     out += ["", "## Unknowns", ""]
     out += [f"- **{u['topic']}**: {u['reason']}" for u in report["unknowns"]] or ["- None recorded."]
     out += ["", "## Independent implementation suggestions", ""]

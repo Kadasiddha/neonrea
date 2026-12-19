@@ -4,6 +4,18 @@ All notable changes to NeonREA are documented here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Added
+- Browser resource inventory and network surface (`--browser`): per-request metadata (type, decision, status, content type, size; other origins host-only), API endpoint templates, library hints from script file names, and a `browser_max_resources` budget.
+- Optional local AI synthesis (`--ai neoncoder|openai-compatible|offline`), off by default and restricted to loopback model servers. It adds quotas (`--ai-max-calls`, `--ai-timeout`), evidence-checked `ai_findings` and rejected-claim reporting. Exit code 4 means the report was written but the AI step failed.
+- NeonSkydive evidence-bundle schema (v1), vendored with a stdlib JSON-Schema-subset validator; executor bundles are validated and unknown major versions are refused.
+- Mermaid export (`--format mermaid|markdown-mermaid`) for page and navigation diagrams and repository component diagrams.
+- Repository audit: Ruby, PHP, Maven, Gradle, .NET, Deno and Dart manifests; Dockerfiles and Compose files; GitHub Actions pinning and permissions; project hygiene and tooling checks.
+- PyPI-ready packaging metadata, `MANIFEST.in`, a clean-install test script and a `package` CI job (build, `twine check --strict`, offline install on Linux, Windows and macOS). Nothing is published.
+
+### Changed
+- Version `0.2.0.dev0` (unreleased development).
+- AI findings appear in HTML, CSV and SARIF exports.
+
 ## [0.1.0] - 2026-12-19
 
 ### Added

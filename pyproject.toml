@@ -1,11 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "neonrea"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Authorized, evidence-grounded application analysis producing JSON evidence and Markdown reports."
-readme = "README.md"
+readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.11"
 license = "Apache-2.0"
-license-files = ["LICENSE", "NOTICE"]
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"]
+authors = [{ name = "Kadasiddha" }]
+keywords = [
+    "security",
+    "evidence",
+    "static-analysis",
+    "application-analysis",
+    "authorized-testing",
+    "sarif",
+    "reporting",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: Software Development :: Quality Assurance",
+]
 dependencies = []
 
 [project.optional-dependencies]
@@ -16,9 +43,23 @@ dev = ["coverage==7.18.0"]
 [project.scripts]
 neonrea = "neonrea.cli:main"
 
-[build-system]
-requires = ["setuptools>=77"]
-build-backend = "setuptools.build_meta"
+[project.urls]
+Homepage = "https://github.com/Kadasiddha/neonrea"
+Source = "https://github.com/Kadasiddha/neonrea"
+Issues = "https://github.com/Kadasiddha/neonrea/issues"
+Changelog = "https://github.com/Kadasiddha/neonrea/blob/main/CHANGELOG.md"
+
+[tool.setuptools.dynamic]
+version = { attr = "neonrea.__version__" }
+
+[tool.setuptools]
+include-package-data = false
 
 [tool.setuptools.packages.find]
 where = ["src"]
+include = ["neonrea", "neonrea.*"]
+
+[tool.setuptools.package-data]
+# Versioned JSON schemas shipped inside the package, including the vendored
+# NeonSkydive evidence schemas (Apache-2.0, see THIRD_PARTY_NOTICES.md).
+neonrea = ["schemas/**/*.json"]

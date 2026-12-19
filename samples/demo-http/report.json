@@ -2,7 +2,7 @@
   "schema_version": "neonrea.report/0.1",
   "tool": {
     "name": "neonrea",
-    "version": "0.1.0"
+    "version": "0.2.0.dev0"
   },
   "generated_at": "2026-12-19T12:00:00+00:00",
   "observed_at": "2026-12-19T12:00:00+00:00",
@@ -37,6 +37,7 @@
     "min_interval_s": 0.0,
     "respect_robots": true,
     "browser_max_requests": 30,
+    "browser_max_resources": 300,
     "seed_routes": []
   },
   "policy": [
@@ -59,7 +60,7 @@
         "request": {
           "method": "GET",
           "headers": {
-            "User-Agent": "NeonREA/0.1.0 (authorized read-only observation)",
+            "User-Agent": "NeonREA/0.2.0.dev0 (authorized read-only observation)",
             "Accept": "text/html,application/xhtml+xml;q=0.9,text/plain;q=0.5,*/*;q=0.1",
             "Accept-Encoding": "identity"
           },
@@ -68,7 +69,7 @@
         "status": 200,
         "headers": {
           "server": "NeonREA-demo-server",
-          "date": "Sat, 19 Dec 2026 14:14:34 GMT",
+          "date": "Sat, 19 Dec 2026 16:06:03 GMT",
           "content-type": "text/plain",
           "content-length": "33",
           "last-modified": "Sat, 19 Dec 2026 06:32:47 GMT",
@@ -86,7 +87,7 @@
         "body_bytes": 33,
         "body_sha256": "347d720d3e455a6f3fc9ef5e94932cdd2c97150cb8aba7541e56a046f7967799",
         "truncated": false,
-        "elapsed_ms": 24.0,
+        "elapsed_ms": 17.6,
         "error": null,
         "robots_mode": "parsed"
       },
@@ -110,7 +111,7 @@
         "request": {
           "method": "GET",
           "headers": {
-            "User-Agent": "NeonREA/0.1.0 (authorized read-only observation)",
+            "User-Agent": "NeonREA/0.2.0.dev0 (authorized read-only observation)",
             "Accept": "text/html,application/xhtml+xml;q=0.9,text/plain;q=0.5,*/*;q=0.1",
             "Accept-Encoding": "identity"
           },
@@ -119,7 +120,7 @@
         "status": 200,
         "headers": {
           "server": "NeonREA-demo-server",
-          "date": "Sat, 19 Dec 2026 14:14:34 GMT",
+          "date": "Sat, 19 Dec 2026 16:06:03 GMT",
           "content-type": "text/html",
           "content-length": "437",
           "last-modified": "Sat, 19 Dec 2026 06:32:47 GMT",
@@ -137,7 +138,7 @@
         "body_bytes": 437,
         "body_sha256": "3a83a66c68711958bb0cb4ce429cacead5b35c489ba8db671e46253470696bfb",
         "truncated": false,
-        "elapsed_ms": 3.1,
+        "elapsed_ms": 5.1,
         "error": null
       },
       "confidence": "observed",
@@ -253,7 +254,7 @@
         "not_fetched": [],
         "requests_used": 2,
         "request_budget": 8,
-        "user_agent": "NeonREA/0.1.0 (authorized read-only observation)",
+        "user_agent": "NeonREA/0.2.0.dev0 (authorized read-only observation)",
         "tls_trust": "Python default trust store"
       },
       "confidence": "observed",

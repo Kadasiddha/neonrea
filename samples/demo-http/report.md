@@ -5,7 +5,7 @@
 - Authorization: `auth-demo-app-001` (NeonREA maintainers (the demo app is original and part of this repository)), valid 2026-12-01T00:00:00+00:00 to 2036-12-01T00:00:00+00:00
 - Statement: Read-only observation of the bundled demo app served on loopback by scripts/make_samples.py.
 - Allowed observations: browser_render, dom, http_response, navigation, resource_metadata; deny rules: /admin/*
-- Tool: neonrea 0.1.0 (schema neonrea.report/0.1)
+- Tool: neonrea 0.2.0.dev0 (schema neonrea.report/0.1)
 
 ## Policy
 

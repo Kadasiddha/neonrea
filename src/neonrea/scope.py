@@ -183,6 +183,7 @@ class UrlScope:
     min_interval_s: float = 1.0
     respect_robots: bool = True
     browser_max_requests: int = 50
+    browser_max_resources: int = 300  # browser resource inventory entries listed before a summary entry
     seed_routes: tuple[str, ...] = field(default_factory=tuple)  # owner-listed hash routes for browser observation
 
     def check(self, target: str, base: str | None = None) -> Decision:
@@ -246,6 +247,7 @@ class UrlScope:
             "min_interval_s": self.min_interval_s,
             "respect_robots": self.respect_robots,
             "browser_max_requests": self.browser_max_requests,
+            "browser_max_resources": self.browser_max_resources,
             "seed_routes": list(self.seed_routes),
         }
 
@@ -299,6 +301,7 @@ def _load_url_scope(data: dict, common: dict) -> UrlScope:
         min_interval_s=_number(target, "min_interval_s", 1.0, 0.0 if loopback else 0.5, 60.0),
         respect_robots=respect_robots,
         browser_max_requests=_number(target, "browser_max_requests", 50, 1, 1000),
+        browser_max_resources=_number(target, "browser_max_resources", 300, 1, 5000),
     )
     seeds = target.get("seed_routes", [])
     if not isinstance(seeds, list) or len(seeds) > 50 or not all(isinstance(r, str) and HASH_ROUTE.match(r) for r in seeds):

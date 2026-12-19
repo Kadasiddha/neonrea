@@ -69,7 +69,8 @@ class ExecutorAdapter(unittest.TestCase):
         self.assertNotIn("PAGETEXTMARKER", text)
         self.assertNotIn("SKYTOKEN1234", text)
         calls = [json.loads(line) for line in self.log.read_text().splitlines()]
-        self.assertEqual([c["argv"][0] for c in calls], ["validate", "run"])
+        # export-neonrea is attempted after the run; this stand-in lacks it, so the bundle is recorded as unavailable.
+        self.assertEqual([c["argv"][0] for c in calls], ["validate", "run", "export-neonrea"])
         self.assertIn("--adapter", calls[1]["argv"])
         self.assertTrue(all("neonrea-executor-" in c["cwd"] for c in calls), "must run in a temp dir")
         sky = [e for e in report["evidence"] if e["source"] == "external_executor.cli"]
