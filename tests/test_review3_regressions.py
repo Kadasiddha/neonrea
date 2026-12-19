@@ -157,7 +157,7 @@ class Review3(unittest.TestCase):
         auth = self.make({"a.txt": "x"})
         repo = self.base / "repo"
         real = os.scandir
-        weird = os.fsdecode(b"\xff.pem")  # what os.scandir yields for a non-UTF-8 name on Linux
+        weird = b"\xff.pem".decode("utf-8", "surrogateescape")  # what os.scandir yields for a non-UTF-8 name on Linux
 
         class FakeEntry:
             def __init__(self, name, path):
