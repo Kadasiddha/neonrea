@@ -8,10 +8,10 @@ Authorized, evidence-grounded analysis of web applications you own or are allowe
 Requires Python 3.11 or newer.
 ```sh
 # From GitHub (core only, no runtime dependencies)
-pip install "git+https://github.com/Kadasiddha/neonrea.git@main"
+pip install "git+https://github.com/Kadasiddha/neonrea.git@v0.1.0"
 
 # Optional browser observation
-pip install "neonrea[browser] @ git+https://github.com/Kadasiddha/neonrea.git@main"
+pip install "neonrea[browser] @ git+https://github.com/Kadasiddha/neonrea.git@v0.1.0"
 playwright install chromium
 
 # From a clone, for development
@@ -19,7 +19,7 @@ git clone https://github.com/Kadasiddha/neonrea.git && cd neonrea
 python3 -m venv .venv && . .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 ```
-After the 0.1.0 release, replace `@main` with `@v0.1.0` to pin the release.
+Use `@main` instead of `@v0.1.0` for the latest unreleased changes.
 
 ## Quick start
 ```sh
