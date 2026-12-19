@@ -4,15 +4,7 @@ All notable changes to NeonREA are documented here. The format follows [Keep a C
 
 ## [Unreleased]
 
-### Added
-- `local_repo` target: read-only static audit of a local source repository. It covers structure, license files and dependency manifests (npm, Python, Go, Cargo). Symlinks are not followed, secret-like files are never opened, and credentials in dependency URLs are removed.
-- `neonrea export` with HTML, CSV and SARIF 2.1.0 output. Only validated reports are exported, and they are redacted again first.
-- Suggestion templates: each suggestion now carries a `template_id`, a `category` and a `checklist`. The report schema stays backward compatible.
-
-### Changed
-- Install commands point at `main`.
-
-## [0.1.0] - unreleased (planned)
+## [0.1.0] - 2026-12-19
 
 ### Added
 - Authorization records with a validity window, scope rules and allowed observation types; analysis is refused without a valid record.
@@ -35,7 +27,15 @@ All notable changes to NeonREA are documented here. The format follows [Keep a C
 - JSON and Markdown reports with a validator (`neonrea validate`).
 - Original fixtures, a demo app and reproducible sample reports (`scripts/make_samples.py`).
 - Test suite (unit, integration, loopback HTTP, real-browser and security regressions), coverage and benchmark scripts.
+- `local_repo` target: read-only static audit of a local source repository. It covers structure, license files and dependency manifests (npm, Python, Go, Cargo). Symlinks are not followed, secret-like files are never opened, and credentials in dependency URLs are removed.
+- `neonrea export` with HTML, CSV and SARIF 2.1.0 output. Only validated reports are exported, and they are redacted again first.
+- Suggestion templates: each suggestion now carries a `template_id`, a `category` and a `checklist`. The report schema stays backward compatible.
+- Sample repository audit with HTML, CSV and SARIF exports (`samples/repo/`).
 - CI on Ubuntu, Windows and macOS with Python 3.11 and 3.13, plus a Linux Chromium job.
+
+### Fixed
+- CI checks out with plain git, because `actions/checkout` cannot fetch from SHA-256 repositories.
+- A Windows-only test bug (strict `os.fsdecode`).
 
 ### Security
 - Fixed before release, each with a regression test:
@@ -46,5 +46,5 @@ All notable changes to NeonREA are documented here. The format follows [Keep a C
   - asset links being downloaded
   - unchecked browser redirect hops
 
-[Unreleased]: https://github.com/Kadasiddha/neonrea/compare/main...HEAD
-[0.1.0]: https://github.com/Kadasiddha/neonrea/tree/main
+[Unreleased]: https://github.com/Kadasiddha/neonrea/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Kadasiddha/neonrea/releases/tag/v0.1.0

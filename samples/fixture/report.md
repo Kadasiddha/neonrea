@@ -46,13 +46,53 @@
 
 ## Independent implementation suggestions
 
-- **S01 Design your own information architecture** (F001): Plan routes from your product's own goals. The observed site has 4 page(s), which only indicates scale; do not reuse its page names, copy or layout.
-- **S02 Use semantic landmarks consistently** (F005): Give every page header, nav, main and footer regions so assistive technology can navigate. Write your own markup and styles.
-- **S03 Build forms with server-side validation** (F006, F007): Define fields from your own data model. Validate on the server, protect state-changing requests against CSRF, and never pre-fill sensitive fields.
-- **S04 Use a vetted authentication library** (F006, F007): Do not write credential handling yourself. Use a maintained, licensed library with rate limiting and secure password hashing.
-- **S05 Fix accessibility gaps in your own build** (F008, F009, F010): Add alt text, a lang attribute and labeled inputs from the start; check with an accessibility linter.
-- **S06 Choose and record licensed dependencies** (F011, F012): Pick dependencies for your own needs, pin their versions, and record each license; self-host where privacy matters. Do not copy the observed bundles.
-- **S07 Pick an architecture for your requirements** (F014, F015, F016): The inferred rendering model is a data point, not a template. Choose server-rendered, static or client-rendered based on your content and team.
+- **S01 Design your own information architecture** [architecture] (F001): Plan routes from your product's own goals. The observed site has 4 page(s), which only indicates scale; do not reuse its page names, copy or layout.
+  - List the tasks your users need to complete before naming any page.
+  - Draft a route map from those tasks and review it with real users or stakeholders.
+  - Give every route a stable, descriptive URL you are willing to support long term.
+  - Write your own page titles and labels in your product's voice.
+- **S02 Use semantic landmarks consistently** [accessibility] (F005): Give every page header, nav, main and footer regions so assistive technology can navigate. Write your own markup and styles.
+  - Create one shared page shell with header, nav, main and footer regions.
+  - Ensure each page has exactly one main region and a skip link to it.
+  - Add a test that fails when a page renders without its main landmark.
+- **S03 Build forms with server-side validation** [security] (F006, F007): Define fields from your own data model. Validate on the server, protect state-changing requests against CSRF, and never pre-fill sensitive fields.
+  - Derive each field and its constraints from your own data model.
+  - Validate every submission on the server, even when the client validates too.
+  - Require a CSRF token or same-site protections on state-changing requests.
+  - Return errors next to the field they concern, in text and not only colour.
+- **S04 Use a vetted authentication library** [security] (F006, F007): Do not write credential handling yourself. Use a maintained, licensed library with rate limiting and secure password hashing.
+  - Choose a maintained authentication library with a compatible license.
+  - Store passwords only with a modern adaptive hash such as Argon2id or bcrypt.
+  - Rate-limit sign-in attempts per account and per client.
+  - Offer multi-factor authentication and a safe account-recovery flow.
+- **S05 Fix accessibility gaps in your own build** [accessibility] (F008, F009, F010): Add alt text, a lang attribute and labeled inputs from the start; check with an accessibility linter.
+  - Set the document language on every page template.
+  - Write meaningful alt text for informative images and empty alt for decorative ones.
+  - Associate a visible label with every input.
+  - Run an automated accessibility check in CI and test key flows with a keyboard.
+- **S06 Choose and record licensed dependencies** [dependencies] (F011, F012): Pick dependencies for your own needs, pin their versions, and record each license; self-host where privacy matters. Do not copy the observed bundles.
+  - Write down the need each dependency meets before adding it.
+  - Pin exact versions with a lockfile and review updates deliberately.
+  - Record each dependency's license and keep a third-party notices file.
+  - Self-host fonts and scripts where third-party requests would leak user data.
+- **S07 Pick an architecture for your requirements** [architecture] (F014, F015, F016): The inferred rendering model is a data point, not a template. Choose server-rendered, static or client-rendered based on your content and team.
+  - List your content types, how often each changes and who edits it.
+  - Compare server-rendered, static and client-rendered options against that list.
+  - Record the decision and its trade-offs in an architecture decision record.
+- **S08 Test and observe your own routes** [operations] (F001, F014, F015, F016): Treat each of your planned routes as something to verify and monitor. The 4 observed page(s) only indicate scale; build your test list from your own route map.
+  - Add a smoke test that loads every route you define and checks its status.
+  - Add a link checker to CI so broken internal links fail the build.
+  - Log requests with a request id and without personal data.
+  - Track error rates and response times per route and alert on regressions.
+- **S09 Collect only the data you need** [privacy] (F006, F007): For every form you design, justify each field against a purpose of your own and decide how long its data is kept before you build it.
+  - Write the purpose of each field; drop fields that have none.
+  - Set a retention period for submitted data and automate deletion.
+  - Keep submitted values out of logs, analytics and error reports.
+  - Explain near the form what is collected and why.
+- **S10 Set a performance budget for your own assets** [operations] (F011, F012): Decide size and request limits for your own pages before choosing libraries, and enforce them automatically.
+  - Set a byte and request budget per page type.
+  - Measure bundle sizes in CI and fail when a budget is exceeded.
+  - Load non-critical scripts lazily and compress text assets.
 
 ## Denied targets
 

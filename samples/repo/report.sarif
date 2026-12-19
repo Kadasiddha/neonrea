@@ -1,0 +1,530 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "NeonREA",
+          "version": "0.1.0",
+          "informationUri": "https://github.com/Kadasiddha/neonrea",
+          "rules": [
+            {
+              "id": "neonrea/architecture",
+              "name": "architecture",
+              "shortDescription": {
+                "text": "NeonREA architecture observation"
+              }
+            },
+            {
+              "id": "neonrea/quality",
+              "name": "quality",
+              "shortDescription": {
+                "text": "NeonREA quality observation"
+              }
+            },
+            {
+              "id": "neonrea/licensing",
+              "name": "licensing",
+              "shortDescription": {
+                "text": "NeonREA licensing observation"
+              }
+            },
+            {
+              "id": "neonrea/dependencies",
+              "name": "dependencies",
+              "shortDescription": {
+                "text": "NeonREA dependencies observation"
+              }
+            },
+            {
+              "id": "neonrea/security",
+              "name": "security",
+              "shortDescription": {
+                "text": "NeonREA security observation"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "neonrea/architecture",
+          "level": "note",
+          "message": {
+            "text": "10 file(s) were listed across 4 top-level director(ies); most common extensions: .js (2), (none) (1), .json (1), .jsx (1), .md (1)."
+          },
+          "properties": {
+            "finding_id": "F001",
+            "confidence": "observed",
+            "basis": "",
+            "evidence_ids": [
+              "E0004"
+            ]
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "."
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "neonrea/quality",
+          "level": "note",
+          "message": {
+            "text": "Test directories are present: tests."
+          },
+          "properties": {
+            "finding_id": "F002",
+            "confidence": "observed",
+            "basis": "",
+            "evidence_ids": [
+              "E0004"
+            ]
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "."
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "neonrea/quality",
+          "level": "note",
+          "message": {
+            "text": "CI workflows present: .github/workflows/ci.yml."
+          },
+          "properties": {
+            "finding_id": "F003",
+            "confidence": "observed",
+            "basis": "",
+            "evidence_ids": [
+              "E0004"
+            ]
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "."
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "neonrea/licensing",
+          "level": "note",
+          "message": {
+            "text": "License file LICENSE declares MIT."
+          },
+          "properties": {
+            "finding_id": "F004",
+            "confidence": "observed",
+            "basis": "",
+            "evidence_ids": [
+              "E0004"
+            ]
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "."
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "neonrea/quality",
+          "level": "note",
+          "message": {
+            "text": "A README is present: README.md."
+          },
+          "properties": {
+            "finding_id": "F005",
+            "confidence": "observed",
+            "basis": "",
+            "evidence_ids": [
+              "E0004"
+            ]
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "."
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "neonrea/dependencies",
+          "level": "note",
+          "message": {
+            "text": "package.json declares 2 dev, 4 runtime dependenc(ies); specifiers: 1 exact, 3 range, 2 unbounded."
+          },
+          "properties": {
+            "finding_id": "F006",
+            "confidence": "observed",
+            "basis": "",
+            "evidence_ids": [
+              "E0001"
+            ]
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "neonrea/dependencies",
+          "level": "note",
+          "message": {
+            "text": "2 dependenc(ies) in package.json are unpinned with no version bound: tiny-plot-helper (*), eslint (latest)."
+          },
+          "properties": {
+            "finding_id": "F007",
+            "confidence": "observed",
+            "basis": "",
+            "evidence_ids": [
+              "E0001"
+            ]
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "neonrea/dependencies",
+          "level": "note",
+          "message": {
+            "text": "No npm lockfile was found for package.json, so resolved versions are not recorded in the repository."
+          },
+          "properties": {
+            "finding_id": "F008",
+            "confidence": "observed",
+            "basis": "",
+            "evidence_ids": [
+              "E0004",
+              "E0001"
+            ]
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "."
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "neonrea/architecture",
+          "level": "note",
+          "message": {
+            "text": "package.json defines script(s): build, dev, test."
+          },
+          "properties": {
+            "finding_id": "F009",
+            "confidence": "observed",
+            "basis": "",
+            "evidence_ids": [
+              "E0001"
+            ]
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "neonrea/architecture",
+          "level": "note",
+          "message": {
+            "text": "package.json declares runtime requirement(s): node >=20."
+          },
+          "properties": {
+            "finding_id": "F010",
+            "confidence": "observed",
+            "basis": "",
+            "evidence_ids": [
+              "E0001"
+            ]
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "neonrea/dependencies",
+          "level": "note",
+          "message": {
+            "text": "pyproject.toml declares 1 optional:dev, 3 runtime dependenc(ies); specifiers: 1 exact, 2 range, 1 unbounded."
+          },
+          "properties": {
+            "finding_id": "F011",
+            "confidence": "observed",
+            "basis": "",
+            "evidence_ids": [
+              "E0002"
+            ]
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pyproject.toml"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "neonrea/dependencies",
+          "level": "note",
+          "message": {
+            "text": "1 dependenc(ies) in pyproject.toml are unpinned with no version bound: click ((none))."
+          },
+          "properties": {
+            "finding_id": "F012",
+            "confidence": "observed",
+            "basis": "",
+            "evidence_ids": [
+              "E0002"
+            ]
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pyproject.toml"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "neonrea/dependencies",
+          "level": "note",
+          "message": {
+            "text": "No python lockfile was found for pyproject.toml, so resolved versions are not recorded in the repository."
+          },
+          "properties": {
+            "finding_id": "F013",
+            "confidence": "observed",
+            "basis": "",
+            "evidence_ids": [
+              "E0004",
+              "E0002"
+            ]
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "."
+                }
+              }
+            },
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pyproject.toml"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "neonrea/architecture",
+          "level": "note",
+          "message": {
+            "text": "pyproject.toml declares runtime requirement(s): Python >=3.11."
+          },
+          "properties": {
+            "finding_id": "F014",
+            "confidence": "observed",
+            "basis": "",
+            "evidence_ids": [
+              "E0002"
+            ]
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pyproject.toml"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "neonrea/architecture",
+          "level": "note",
+          "message": {
+            "text": "pyproject.toml declares build backend hatchling.build."
+          },
+          "properties": {
+            "finding_id": "F015",
+            "confidence": "observed",
+            "basis": "",
+            "evidence_ids": [
+              "E0002"
+            ]
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "pyproject.toml"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "neonrea/dependencies",
+          "level": "note",
+          "message": {
+            "text": "requirements.txt declares 3 runtime dependenc(ies); specifiers: 1 exact, 1 range, 1 url."
+          },
+          "properties": {
+            "finding_id": "F016",
+            "confidence": "observed",
+            "basis": "",
+            "evidence_ids": [
+              "E0003"
+            ]
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "requirements.txt"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "neonrea/security",
+          "level": "note",
+          "message": {
+            "text": "2 URL(s) in requirements.txt embed credentials (garden-shared, --extra-index-url); the credentials were removed before storage."
+          },
+          "properties": {
+            "finding_id": "F017",
+            "confidence": "observed",
+            "basis": "",
+            "evidence_ids": [
+              "E0003"
+            ]
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "requirements.txt"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "neonrea/architecture",
+          "level": "note",
+          "message": {
+            "text": "The repository is likely a React application or library."
+          },
+          "properties": {
+            "finding_id": "F018",
+            "confidence": "inferred",
+            "basis": "'react' is a runtime dependency in package.json",
+            "evidence_ids": [
+              "E0001"
+            ]
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "package.json"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "schema_version": "neonrea.report/0.1",
+        "generated_at": "2026-12-19T12:00:00+00:00",
+        "observed_at": "2026-12-19T12:00:00+00:00",
+        "authorization_id": "auth-repo-001",
+        "unknowns": [
+          {
+            "topic": "runtime behaviour",
+            "reason": "Nothing was executed, built or installed; behaviour, performance and network use are not observable statically."
+          },
+          {
+            "topic": "transitive dependencies and their licenses",
+            "reason": "Only direct dependencies declared in manifests were read; dependency trees and their licenses were not resolved (no network access)."
+          },
+          {
+            "topic": "vulnerabilities",
+            "reason": "No advisory database was consulted; dependency versions were not checked for known vulnerabilities."
+          },
+          {
+            "topic": "source code quality and test results",
+            "reason": "Source files were counted, not read; tests and CI were not run."
+          },
+          {
+            "topic": "version control history",
+            "reason": "Git metadata was skipped, so authorship, history and ignore rules were not examined."
+          }
+        ]
+      }
+    }
+  ]
+}
