@@ -1,0 +1,21 @@
+{
+  "id": "auth-public-site-001",
+  "owner": "<who approved this observation>",
+  "statement": "<written authorization: scope, purpose, one-off or recurring>",
+  "target": {
+    "kind": "public_url",
+    "origin": "https://<host>",
+    "entry": "/",
+    "allowed_paths": ["/"],
+    "max_pages": 1,
+    "max_requests": 2,
+    "max_redirects": 0,
+    "min_interval_s": 1.0,
+    "timeout_s": 10,
+    "max_bytes": 200000,
+    "respect_robots": true
+  },
+  "granted_at": "<ISO-8601 with timezone>",
+  "expires_at": "<ISO-8601 with timezone>",
+  "allowed_observations": ["dom", "navigation", "resource_metadata", "http_response"]
+}

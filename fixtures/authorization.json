@@ -1,0 +1,14 @@
+{
+  "id": "auth-fixture-001",
+  "owner": "NeonREA maintainers (fixture is original and owned by this repository)",
+  "statement": "The repository owner authorizes read-only observation of the bundled sample app for testing.",
+  "target": {
+    "kind": "local_fixture",
+    "root": "sample_app",
+    "deny_paths": ["admin/*"],
+    "max_pages": 20
+  },
+  "granted_at": "2026-12-01T00:00:00Z",
+  "expires_at": "2027-12-01T00:00:00Z",
+  "allowed_observations": ["dom", "navigation", "resource_metadata"]
+}

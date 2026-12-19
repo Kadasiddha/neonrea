@@ -1,0 +1,3 @@
+fixtures/** -text
+tests/** text eol=lf
+*.py text eol=lf

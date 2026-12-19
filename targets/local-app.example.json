@@ -1,0 +1,23 @@
+{
+  "id": "auth-my-local-app-001",
+  "owner": "<who owns the application>",
+  "statement": "<what is authorized, by whom, and why>",
+  "target": {
+    "kind": "local_app",
+    "origin": "http://127.0.0.1:<port>",
+    "entry": "/",
+    "allowed_paths": ["/*"],
+    "deny_paths": ["/admin/*"],
+    "max_pages": 10,
+    "max_requests": 10,
+    "min_interval_s": 0.2,
+    "timeout_s": 10,
+    "max_bytes": 2000000,
+    "respect_robots": true,
+    "browser_max_requests": 50,
+    "seed_routes": ["#/"]
+  },
+  "granted_at": "<ISO-8601 with timezone>",
+  "expires_at": "<ISO-8601 with timezone>",
+  "allowed_observations": ["dom", "navigation", "resource_metadata", "http_response", "browser_render"]
+}

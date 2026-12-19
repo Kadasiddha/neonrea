@@ -1,0 +1,24 @@
+[project]
+name = "neonrea"
+version = "0.1.0"
+description = "Authorized, evidence-grounded application analysis producing JSON evidence and Markdown reports."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = []
+
+[project.optional-dependencies]
+# Optional browser observation. Chromium is downloaded separately with `playwright install chromium`.
+browser = ["playwright==1.66.1"]
+dev = ["coverage==7.18.0"]
+
+[project.scripts]
+neonrea = "neonrea.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,440 @@
+{
+  "schema_version": "neonrea.report/0.1",
+  "tool": {
+    "name": "neonrea",
+    "version": "0.1.0"
+  },
+  "generated_at": "2026-12-19T12:00:00+00:00",
+  "observed_at": "2026-12-19T12:00:00+00:00",
+  "scope": {
+    "authorization_id": "auth-demo-app-001",
+    "owner": "NeonREA maintainers (the demo app is original and part of this repository)",
+    "statement": "Read-only observation of the bundled demo app served on loopback by scripts/make_samples.py.",
+    "target_kind": "local_app",
+    "root": "http://127.0.0.1:8799",
+    "origin": "http://127.0.0.1:8799",
+    "entry": "http://127.0.0.1:8799/",
+    "granted_at": "2026-12-01T00:00:00+00:00",
+    "expires_at": "2036-12-01T00:00:00+00:00",
+    "allowed_observations": [
+      "browser_render",
+      "dom",
+      "http_response",
+      "navigation",
+      "resource_metadata"
+    ],
+    "allowed_paths": [
+      "/*"
+    ],
+    "deny_paths": [
+      "/admin/*"
+    ],
+    "max_pages": 6,
+    "max_requests": 8,
+    "max_redirects": 3,
+    "timeout_s": 10.0,
+    "max_bytes": 500000,
+    "min_interval_s": 0.0,
+    "respect_robots": true,
+    "browser_max_requests": 30,
+    "seed_routes": []
+  },
+  "policy": [
+    "Observations were limited to the authorized scope listed below; denied targets were not read.",
+    "Secret-like and personal data were redacted before storage; form values were never recorded.",
+    "Resource contents (scripts, styles, images) were not copied; only size, hash and timestamps were recorded.",
+    "Suggestions are for an independent implementation. Do not reproduce the observed interface, text, levels or assets.",
+    "No scanning, exploit execution, form submission or model inference was performed."
+  ],
+  "evidence": [
+    {
+      "id": "E0001",
+      "target": "http://127.0.0.1:8799/robots.txt",
+      "observation_type": "http_response",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": "2026-12-19T06:32:47+00:00",
+      "summary": "robots.txt answered 200; policy applied: parsed",
+      "reference": "http://127.0.0.1:8799/robots.txt",
+      "data": {
+        "request": {
+          "method": "GET",
+          "headers": {
+            "User-Agent": "NeonREA/0.1.0 (authorized read-only observation)",
+            "Accept": "text/html,application/xhtml+xml;q=0.9,text/plain;q=0.5,*/*;q=0.1",
+            "Accept-Encoding": "identity"
+          },
+          "cookies_sent": false
+        },
+        "status": 200,
+        "headers": {
+          "server": "NeonREA-demo-server",
+          "date": "Sat, 19 Dec 2026 06:32:48 GMT",
+          "content-type": "text/plain",
+          "content-length": "33",
+          "last-modified": "Sat, 19 Dec 2026 06:32:47 GMT",
+          "x-content-type-options": "nosniff",
+          "referrer-policy": "no-referrer"
+        },
+        "other_header_names": [],
+        "cookies_set": [
+          {
+            "secure": false,
+            "httponly": true,
+            "samesite": null
+          }
+        ],
+        "body_bytes": 33,
+        "body_sha256": "347d720d3e455a6f3fc9ef5e94932cdd2c97150cb8aba7541e56a046f7967799",
+        "truncated": false,
+        "elapsed_ms": 12.4,
+        "error": null,
+        "robots_mode": "parsed"
+      },
+      "confidence": "observed",
+      "limitations": [
+        "robots.txt content is applied, not stored; only its size and hash are kept."
+      ],
+      "source": "neonrea.observe_http",
+      "permissions_scope": "auth-demo-app-001",
+      "redactions": []
+    },
+    {
+      "id": "E0002",
+      "target": "http://127.0.0.1:8799/",
+      "observation_type": "http_response",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": "2026-12-19T06:32:47+00:00",
+      "summary": "GET http://127.0.0.1:8799/ -> 200; text/html; 437 bytes",
+      "reference": "http://127.0.0.1:8799/",
+      "data": {
+        "request": {
+          "method": "GET",
+          "headers": {
+            "User-Agent": "NeonREA/0.1.0 (authorized read-only observation)",
+            "Accept": "text/html,application/xhtml+xml;q=0.9,text/plain;q=0.5,*/*;q=0.1",
+            "Accept-Encoding": "identity"
+          },
+          "cookies_sent": false
+        },
+        "status": 200,
+        "headers": {
+          "server": "NeonREA-demo-server",
+          "date": "Sat, 19 Dec 2026 06:32:48 GMT",
+          "content-type": "text/html",
+          "content-length": "437",
+          "last-modified": "Sat, 19 Dec 2026 06:32:47 GMT",
+          "x-content-type-options": "nosniff",
+          "referrer-policy": "no-referrer"
+        },
+        "other_header_names": [],
+        "cookies_set": [
+          {
+            "secure": false,
+            "httponly": true,
+            "samesite": null
+          }
+        ],
+        "body_bytes": 437,
+        "body_sha256": "3a83a66c68711958bb0cb4ce429cacead5b35c489ba8db671e46253470696bfb",
+        "truncated": false,
+        "elapsed_ms": 3.7,
+        "error": null
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Response body is not stored; only its size and SHA-256 are kept."
+      ],
+      "source": "neonrea.observe_http",
+      "permissions_scope": "auth-demo-app-001",
+      "redactions": []
+    },
+    {
+      "id": "E0003",
+      "target": "http://127.0.0.1:8799/",
+      "observation_type": "dom",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": "2026-12-19T06:32:47+00:00",
+      "summary": "Page 'Orbit Tasks (NeonREA demo)' parsed: 0 links, 0 forms, 1 scripts, landmarks []",
+      "reference": "http://127.0.0.1:8799/",
+      "data": {
+        "title": "Orbit Tasks (NeonREA demo)",
+        "lang": "en",
+        "meta": {
+          "description": "An original single-page demo app used only to produce NeonREA sample reports."
+        },
+        "landmarks": {},
+        "roles": {},
+        "headings": [],
+        "buttons": [],
+        "forms": [],
+        "scripts": [
+          {
+            "src": "/assets/demo.js",
+            "type": "module",
+            "module": true,
+            "defer": false,
+            "async": false,
+            "inline_bytes": 0
+          }
+        ],
+        "stylesheets": [
+          "/assets/demo.css"
+        ],
+        "images": [],
+        "empty_containers": [
+          "root"
+        ],
+        "link_count": 0,
+        "http_evidence": "E0002"
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Static HTML from the HTTP response; JavaScript was not executed."
+      ],
+      "source": "neonrea.observe_http",
+      "permissions_scope": "auth-demo-app-001",
+      "redactions": []
+    },
+    {
+      "id": "E0004",
+      "target": "http://127.0.0.1:8799/assets/demo.css",
+      "observation_type": "resource_metadata",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": null,
+      "summary": "Same-origin stylesheet referenced: http://127.0.0.1:8799/assets/demo.css (not downloaded)",
+      "reference": "http://127.0.0.1:8799/assets/demo.css",
+      "data": {
+        "kind": "stylesheet",
+        "same_origin": true,
+        "downloaded": false
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Application bundles and assets are never downloaded; size, version and license are unknown."
+      ],
+      "source": "neonrea.observe_http",
+      "permissions_scope": "auth-demo-app-001",
+      "redactions": []
+    },
+    {
+      "id": "E0005",
+      "target": "http://127.0.0.1:8799/assets/demo.js",
+      "observation_type": "resource_metadata",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": null,
+      "summary": "Same-origin script referenced: http://127.0.0.1:8799/assets/demo.js (not downloaded)",
+      "reference": "http://127.0.0.1:8799/assets/demo.js",
+      "data": {
+        "kind": "script",
+        "same_origin": true,
+        "downloaded": false
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Application bundles and assets are never downloaded; size, version and license are unknown."
+      ],
+      "source": "neonrea.observe_http",
+      "permissions_scope": "auth-demo-app-001",
+      "redactions": []
+    },
+    {
+      "id": "E0006",
+      "target": "http://127.0.0.1:8799/",
+      "observation_type": "navigation",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": null,
+      "summary": "Navigation from http://127.0.0.1:8799/: 1 page(s) fetched, 0 internal link(s), 0 in-scope URL(s) left unfetched, 2/8 requests used",
+      "reference": "http://127.0.0.1:8799/",
+      "data": {
+        "pages": [
+          "/"
+        ],
+        "edges": [],
+        "not_fetched": [],
+        "requests_used": 2,
+        "request_budget": 8,
+        "user_agent": "NeonREA/0.1.0 (authorized read-only observation)",
+        "tls_trust": "Python default trust store"
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Only links in static HTML are followed; script-driven routes need browser observation."
+      ],
+      "source": "neonrea.observe_http",
+      "permissions_scope": "auth-demo-app-001",
+      "redactions": []
+    }
+  ],
+  "denials": [],
+  "findings": [
+    {
+      "id": "F001",
+      "category": "navigation",
+      "claim": "robots.txt was checked before any page request and its policy was applied.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0001"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F002",
+      "category": "navigation",
+      "claim": "1 page(s) are reachable through static links from the entry page.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0006"
+      ],
+      "basis": "",
+      "limitations": [
+        "Routes created only by JavaScript are not visible to this observer."
+      ]
+    },
+    {
+      "id": "F003",
+      "category": "interface",
+      "claim": "0/1 page(s) contain a <nav> landmark and 0/1 contain <main>.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0003"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F004",
+      "category": "dependencies",
+      "claim": "2 same-origin resource(s) are referenced; they were not downloaded: /assets/demo.css, /assets/demo.js",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0004",
+        "E0005"
+      ],
+      "basis": "",
+      "limitations": [
+        "Bundles are not downloaded, so their size, framework and licenses are unknown."
+      ]
+    },
+    {
+      "id": "F005",
+      "category": "architecture",
+      "claim": "Part of the interface is probably rendered on the client into an empty mount container.",
+      "confidence": "inferred",
+      "evidence_ids": [
+        "E0003"
+      ],
+      "basis": "/: empty element id=root and 1 script tag(s)",
+      "limitations": []
+    },
+    {
+      "id": "F006",
+      "category": "interface",
+      "claim": "HTTP responses: / 200.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0002"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F007",
+      "category": "security_headers",
+      "claim": "Successful responses include: referrer-policy, x-content-type-options; absent from every observed response: strict-transport-security, content-security-policy, x-frame-options, permissions-policy.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0002"
+      ],
+      "basis": "",
+      "limitations": [
+        "Only the responses fetched in this run were checked; other routes may differ."
+      ]
+    },
+    {
+      "id": "F008",
+      "category": "security_headers",
+      "claim": "1 cookie(s) were set; 1 lack Secure or HttpOnly. Cookie names and values were not recorded.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0002"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F009",
+      "category": "architecture",
+      "claim": "The server identifies itself as: NeonREA-demo-server. This header is self-reported and may name a proxy or CDN rather than the application server.",
+      "confidence": "inferred",
+      "evidence_ids": [
+        "E0002"
+      ],
+      "basis": "HTTP Server response header.",
+      "limitations": []
+    }
+  ],
+  "unknowns": [
+    {
+      "topic": "framework or build tool",
+      "reason": "No generator declaration was found and framework fingerprints are not guessed."
+    },
+    {
+      "topic": "application backend technology",
+      "reason": "Only the Server header was seen; it may describe a proxy or CDN."
+    },
+    {
+      "topic": "runtime API calls and data flow",
+      "reason": "JavaScript was not executed and no browser network traffic was captured."
+    },
+    {
+      "topic": "data storage",
+      "reason": "Storage is not observable from HTML or headers; browser storage was not read."
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "S01",
+      "title": "Design your own information architecture",
+      "detail": "Plan routes from your product's own goals. The observed site has 1 page(s), which only indicates scale; do not reuse its page names, copy or layout.",
+      "based_on": [
+        "F002"
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "Use semantic landmarks consistently",
+      "detail": "Give every page header, nav, main and footer regions so assistive technology can navigate. Write your own markup and styles.",
+      "based_on": [
+        "F003"
+      ]
+    },
+    {
+      "id": "S03",
+      "title": "Choose and record licensed dependencies",
+      "detail": "Pick dependencies for your own needs, pin their versions, and record each license; self-host where privacy matters. Do not copy the observed bundles.",
+      "based_on": [
+        "F004"
+      ]
+    },
+    {
+      "id": "S04",
+      "title": "Set security headers deliberately",
+      "detail": "Decide your own Content-Security-Policy, HSTS, framing and referrer policies and test them; the observed values are not a baseline to copy.",
+      "based_on": [
+        "F006",
+        "F007",
+        "F008"
+      ]
+    },
+    {
+      "id": "S05",
+      "title": "Pick an architecture for your requirements",
+      "detail": "The inferred rendering model is a data point, not a template. Choose server-rendered, static or client-rendered based on your content and team.",
+      "based_on": [
+        "F005",
+        "F009"
+      ]
+    }
+  ]
+}

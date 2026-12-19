@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: tests (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.11", "3.13"]
+    env:
+      PYTHONPATH: src
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Record runtime
+        run: python scripts/ci_env.py
+      - name: Unit and integration tests (stdlib only, no network, no Playwright)
+        run: python scripts/ci_tests.py
+      - name: Install coverage
+        run: python -m pip install coverage==7.18.0
+      - name: Coverage
+        run: |
+          python -m coverage run --concurrency=thread --source=src/neonrea -m unittest discover -s tests
+          python -m coverage report -m
+          python -m coverage xml -o coverage.xml
+      - name: Benchmark (informational)
+        run: python scripts/bench.py --repeats 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-${{ matrix.os }}-py${{ matrix.python-version }}
+          path: coverage.xml
+          if-no-files-found: ignore
+
+  browser:
+    # Optional extra: real Chromium via Playwright on Linux only. Loopback test servers only.
+    name: browser tests (ubuntu, Python 3.13)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Record runtime
+        run: python scripts/ci_env.py
+      - name: Install optional browser extra
+        run: |
+          python -m pip install playwright==1.66.1
+          python -m playwright install --with-deps --only-shell chromium
+      - name: Browser tests (fail if skipped)
+        shell: bash  # bash -eo pipefail: a failing test fails the step despite tee
+        run: |
+          python -m unittest -v test_browser 2>&1 | tee browser.log
+          ! grep -q "skipped" browser.log
+        working-directory: tests
+        env:
+          PYTHONPATH: ../src

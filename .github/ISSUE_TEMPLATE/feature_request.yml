@@ -1,0 +1,40 @@
+name: Feature request
+description: Suggest an improvement to NeonREA.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        NeonREA observes only authorized targets, read-only. Requests for scanning, exploitation, credential capture, access-control bypass or copying proprietary interfaces are out of scope and will be closed.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How should it work? Include the CLI flags or authorization fields you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety and privacy impact
+      description: How does this keep scope, redaction, robots.txt, budgets and evidence labeling intact?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: This feature is for targets the user owns or is authorized to observe.
+          required: true

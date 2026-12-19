@@ -1,0 +1,67 @@
+name: Bug report
+description: Something in NeonREA does not work as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security problems:** do not use this form. Follow SECURITY.md instead.
+        **Privacy:** remove hosts, owners, tokens, cookies and personal data from anything you paste. Do not attach raw reports of real targets.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you expected compared with what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Ideally using the bundled fixtures or a loopback server.
+      placeholder: |
+        1. PYTHONPATH=src python -m neonrea analyze --auth fixtures/authorization.json --out out/
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: target-kind
+    attributes:
+      label: Target kind
+      options: ["local_fixture", "local_app", "public_url", "not applicable"]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: NeonREA version or commit
+      placeholder: "0.1.0 or a commit SHA"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS, architecture and Python version
+      placeholder: "Ubuntu 24.04 x86_64, CPython 3.13.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: optional-features
+    attributes:
+      label: Optional features in use
+      multiple: true
+      options: ["none", "--browser (Playwright)", "--executor", "--allow-network", "--ca-file"]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant output (sanitized)
+      render: text
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I removed secrets, hosts, owners and personal data from this report.
+          required: true
+        - label: Any target involved is one I own or am authorized to observe.
+          required: true
