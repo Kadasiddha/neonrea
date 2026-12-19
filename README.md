@@ -25,7 +25,7 @@ After the 0.1.0 release, replace `@main` with `@v0.1.0` to pin the release.
 ```sh
 neonrea analyze --auth fixtures/authorization.json --out out/fixture --now 2026-12-19T12:00:00Z
 neonrea validate out/fixture/report.json
-neonrea export out/fixture/report.json --format html --out out/fixture/report.html   # or csv, sarif
+neonrea export out/fixture/report.json --format html --out out/fixture/report.html   # or csv, sarif, mermaid, markdown-mermaid
 ```
 Without installing, run `PYTHONPATH=src python3 -m neonrea …` from a clone. Each run writes `report.json` (scope, evidence, findings, unknowns, suggestions, denials) and `report.md`. See [samples/](samples/) for reports generated from the bundled original fixtures, and regenerate them with `python3 scripts/make_samples.py`.
 
@@ -73,7 +73,10 @@ Each item below is covered by the test suite, which runs in CI on all platforms 
   - reads only within `root`, without following symlinks
   - skips `.git`, `node_modules`, virtual environments and build output
   - never opens secret-like files (`.env*`, keys, `*secret*`, `*credential*`); it reports that they exist
-  - parses `package.json`, `pyproject.toml`, `requirements*.txt`, `go.mod` and `Cargo.toml`, recording dependency names and version specifiers only
+  - parses dependency manifests for npm, Python, Go, Cargo, Ruby, PHP, Maven, Gradle, .NET, Deno and Dart, recording dependency names and version specifiers only; XML manifests with DOCTYPE or entity declarations are refused before parsing
+  - Dockerfiles and Compose files: base-image pinning, the final stage's user, exposed ports and service images; environment values are never recorded
+  - GitHub Actions workflows: whether each action is pinned to a commit SHA, declared permissions and `pull_request_target` usage
+  - project hygiene and tooling (security policy, contributor files, linters, strict type checking, test frameworks)
   - strips credentials from dependency URLs
   - detects license files heuristically from their first 2 KB
 - **Suggestions:** generated from original templates, each with a category and a short checklist, and linked to the findings that triggered them. Every template is for building your own implementation, never for reproducing the observed one.
@@ -81,6 +84,9 @@ Each item below is covered by the test suite, which runs in CI on all platforms 
   - self-contained HTML: no scripts, no external resources, a restrictive Content-Security-Policy, and every value escaped
   - CSV, with spreadsheet formula injection neutralized
   - SARIF 2.1.0 for code-scanning tools
+  - Mermaid flowcharts (`mermaid`, or `markdown-mermaid` for a Markdown file): pages and navigation for web reports, components for repository audits; labels are escaped and diagrams are capped at 60 nodes
+- **Browser resources (optional):** while pages render, every request is recorded as metadata only. That covers type, decision, status, content type and size; same-origin requests keep their path, and other origins keep only the host. Bodies are never stored. Fetch and XHR calls are grouped into endpoint templates, and library versions are inferred from script file names only. `browser_max_resources` caps the list.
+- **Local AI (optional, off by default):** `--ai neoncoder` or `--ai openai-compatible` asks a model server on loopback (`127.0.0.1`, `::1`, `localhost`) to summarize the redacted report. Any other address is refused before a connection is made, so no remote or paid service can be called. The prompt holds only finding, unknown and evidence summaries. Every accepted claim must cite existing evidence and is labeled inferred with the model as its basis; other claims are listed as rejected. If the AI step fails, the normal report is still written and the exit code is 4. `--ai offline` replays fixture responses for tests.
 - **Reports:** a validator checks that every finding cites existing evidence, that inferences state a basis, and that suggestions link to findings.
 
 ## Tested platforms
@@ -95,20 +101,31 @@ All CI jobs passed on 2026-12-19 (GitHub-hosted runners; versions as reported by
 
 Browser tests run with real Chromium on Linux in CI and locally on macOS. They are skipped on the Windows and macOS CI jobs because Playwright is not installed there. Not tested: Windows on ARM, Linux on ARM, macOS on x86_64, Python 3.12.
 
-## External executor contract (optional)
-`--executor EXE` replays a read-only plan through an external browser executor. No executor is bundled or required. NeonREA:
+## Local AI (optional)
+```sh
+# NeonCoder (https://github.com/Kadasiddha/neoncoder): ./neoncoder serve -m MODEL.gguf   (listens on 127.0.0.1:8080)
+neonrea analyze --auth fixtures/repo_authorization.json --out out/repo --ai neoncoder --ai-timeout 300
+# Any OpenAI-compatible server on loopback; an optional key is read from the environment variable you name
+neonrea analyze --auth A.json --out out --ai openai-compatible --ai-base-url http://127.0.0.1:11434/v1 --ai-model MODEL --ai-key-env LOCAL_LLM_KEY
+```
+Quotas: `--ai-max-calls` (1-10, default 3) and `--ai-timeout` (1-600 s, default 60). Prompts are capped at 24,000 characters and responses at 800 tokens. Small local models often return claims that fail validation; those are listed under rejected claims, not reported as findings.
+
+## NeonSkydive executor contract (optional)
+`--executor EXE` replays a read-only plan through [NeonSkydive](https://github.com/Kadasiddha/neonskydive), an optional browser executor. It is not bundled or required. NeonREA:
 1. runs `EXE validate plan.json`, then `EXE run plan.json --adapter playwright|fake --out runs/<task_id>`, as subprocesses without a shell, in a fresh temporary directory;
 2. sends only `navigate` actions (to in-scope URLs) and `read_text` actions, never `fill` or `click`, and refuses the plan if robots.txt or the authorization does not allow it;
-3. reads `runs/<task_id>/receipts.jsonl` and keeps `action_id`, `type`, `status`, `reason`, `risk`, `duration_ms` and sanitized URLs. Page text is untrusted: only its length and SHA-256 are kept.
+3. reads `runs/<task_id>/receipts.jsonl` and keeps `action_id`, `type`, `status`, `reason`, `risk`, `duration_ms` and sanitized URLs. Page text is untrusted: only its length and SHA-256 are kept;
+4. runs `EXE export-neonrea runs/<task_id> --out bundle.json` if the executor supports it, and validates the bundle against the vendored NeonSkydive evidence-bundle schema (v1). Unknown major schema versions and invalid bundles stop the run.
 
 Exit codes: 0 ok, 1 failed, 2 invalid plan or arguments, 3 policy denied, 4 limits reached, 5 needs human review. Plan schema version 1: `schema_version`, `task_id`, `allowed_origins`, `max_steps`, `timeout_s`, `actions[]` (`action_id`, `type`, `target`, `args`, `idempotent`). The contract is tested in `tests/test_executor.py`.
 
 ## Limitations
 - JavaScript runs only with `--browser`. Even then the browser never clicks or types, so routes reachable only through buttons appear only if listed in `seed_routes`.
-- Assets are never downloaded, so their sizes, versions and licenses are reported as unknown. WebRTC traffic is not controlled.
+- Without `--browser`, assets are never downloaded, so their sizes and versions are unknown. With `--browser`, sizes are measured and versions are only inferred from file names. Licenses of loaded assets are not determined. WebRTC traffic is not controlled.
+- Repository audits are static: no runtime behaviour, transitive dependencies or vulnerability lookup. YAML is read line by line (block style only), and license detection is a heuristic.
 - Redaction is pattern-based and can miss unusual secret formats. Review reports before sharing them.
 - robots.txt `crawl-delay` is not used; `min_interval_s` sets the pace.
-- No model-assisted synthesis yet. No scanning, exploitation, form submission or access-control bypass, by design.
+- Local AI output is only as good as the model; every claim must cite evidence, but it is still an inference to verify. No scanning, exploitation, form submission or access-control bypass, by design.
 
 ## Development
 See [CONTRIBUTING.md](CONTRIBUTING.md). The quick checks are:

@@ -95,3 +95,42 @@ jobs:
         working-directory: tests
         env:
           PYTHONPATH: ../src
+
+  package:
+    # Build sdist + wheel, check metadata, install the wheel offline into a fresh venv.
+    # No publishing step and no secrets: this job only validates packaging.
+    name: package (${{ matrix.os }}, Python 3.13)
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      # This repository uses SHA-256 object IDs, which actions/checkout cannot fetch.
+      # Plain git, read-only, no stored credentials. Pull requests test the PR head.
+      - name: Check out (SHA-256 repository)
+        shell: bash
+        env:
+          CHECKOUT_REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.number) || github.sha }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git fetch -q --depth=1 --no-tags origin "$CHECKOUT_REF"
+          git checkout -q --detach FETCH_HEAD
+          git log -1 --format="checked out %H"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install packaging tools
+        run: python -m pip install build==1.6.1 twine==7.0.0
+      - name: Build sdist, then wheel from the sdist
+        run: python -m build --outdir dist .
+      - name: Check distribution metadata
+        shell: bash
+        run: python -m twine check --strict dist/*
+      - name: Clean install of the wheel (offline, fresh venv)
+        run: python scripts/clean_install_test.py

@@ -1,0 +1,13 @@
+# Source distribution: package sources plus tests, fixtures and helper scripts so
+# downstream packagers can run the test suite. Wheels contain only src/neonrea.
+include README.md LICENSE NOTICE THIRD_PARTY_NOTICES.md
+graft tests
+graft fixtures
+include scripts/*.py
+prune docs
+prune samples
+prune targets
+prune private
+prune .github
+exclude AGENTS.md .coveragerc .gitattributes .gitignore
+global-exclude __pycache__ *.py[cod] .DS_Store .env

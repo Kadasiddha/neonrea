@@ -5,7 +5,7 @@
 - Authorization: `auth-fixture-001` (NeonREA maintainers (fixture is original and owned by this repository)), valid 2026-12-01T00:00:00+00:00 to 2027-12-01T00:00:00+00:00
 - Statement: The repository owner authorizes read-only observation of the bundled sample app for testing.
 - Allowed observations: dom, navigation, resource_metadata; deny rules: admin/*
-- Tool: neonrea 0.1.0 (schema neonrea.report/0.1)
+- Tool: neonrea 0.2.0.dev0 (schema neonrea.report/0.1)
 
 ## Policy
 

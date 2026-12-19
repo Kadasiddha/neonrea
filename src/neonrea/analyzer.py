@@ -288,6 +288,48 @@ def _browser_findings(a: Analysis, site: SiteModel) -> list[str]:
         fids.append(a.finding(category="navigation", claim=f"An external executor replayed a read-only plan and produced {len(site.executor_evidence) - 1} receipt(s); see the evidence for each step's status.", confidence="observed", evidence_ids=site.executor_evidence))
     if site.browser_requests_evidence:
         fids.append(a.finding(category="dependencies", claim="Browser network requests were limited to the authorized origin; requests to other origins were blocked and counted.", confidence="observed", evidence_ids=[site.browser_requests_evidence], limitations=["Response bodies of browser requests were not stored."]))
+    if site.browser:
+        a.unknowns.append(Unknown("behaviour behind interactions (clicks/typing)", "Pages were loaded and read only; nothing was clicked, typed or submitted, so requests and views that need interaction were not observed."))
+    net = site.browser_network
+    if net:
+        fids.extend(_browser_network_findings(a, net))
+    return fids
+
+
+def _kb(n: int) -> str:
+    return f"{n} B" if n < 1024 else f"{n / 1024:.1f} KiB"
+
+
+def _browser_network_findings(a: Analysis, net: dict) -> list[str]:
+    """Findings from the browser resource inventory and API surface (observe_browser.record_network)."""
+    fids: list[str] = []
+    inv, surf = [net["inventory_evidence"]], [net["surface_evidence"]]
+    by_type = net["by_type"]
+    if by_type:
+        counts = ", ".join(f"{t} {v['count']}" + (f" ({v['blocked']} blocked)" if v["blocked"] else "") for t, v in by_type.items())
+        fids.append(a.finding(category="dependencies", claim=f"While rendering, the browser requested {net['total_requests']} resource(s) by type: {counts}.", confidence="observed", evidence_ids=inv))
+    measured = {t: v for t, v in by_type.items() if v["measured"]}
+    if measured:
+        sizes = ", ".join(f"{t} {_kb(v['bytes'])} in {v['measured']}" for t, v in measured.items())
+        total = sum(v["bytes"] for v in measured.values())
+        fids.append(a.finding(category="dependencies", claim=f"Measured response sizes of in-scope resources: {sizes}; total {_kb(total)}.", confidence="observed", evidence_ids=inv, limitations=["Bytes delivered to the browser after decompression, or Content-Length; transfer size and caching are not reflected."]))
+        a.unknowns[:] = [u for u in a.unknowns if "asset size" not in u.topic.lower()]
+    hosts = net["cross_origin_hosts"]
+    if hosts:
+        fids.append(a.finding(category="dependencies", claim=f"The rendered pages tried to contact {len(hosts)} other host(s): " + _listed(sorted(hosts)) + ". These requests were blocked.", confidence="observed", evidence_ids=inv, limitations=["Only scheme and host were recorded; paths and queries of other origins were not."]))
+    blocked = net["blocked_by_reason"]
+    if blocked:
+        reasons = ", ".join(f"{r} {n}" for r, n in sorted(blocked.items(), key=lambda kv: (-kv[1], kv[0])))
+        fids.append(a.finding(category="dependencies", claim=f"{sum(blocked.values())} browser request(s) were blocked: {reasons}.", confidence="observed", evidence_ids=inv))
+    endpoints = net["endpoints"]
+    if endpoints:
+        shown = [f"{e['method']} {e['endpoint']} ×{e['count']} (" + ", ".join(f"{k} {v}" for k, v in sorted(e["status_classes"].items())) + (("; " + ", ".join(sorted(e["content_types"]))) if e["content_types"] else "") + ")" for e in endpoints]
+        more = f" (+{net['endpoints_omitted']} request(s) to further endpoints not grouped)" if net["endpoints_omitted"] else ""
+        fids.append(a.finding(category="interface", claim=f"Client script made fetch/XHR/streaming requests to {len(endpoints)} endpoint template(s): " + _listed(shown) + more + ".", confidence="observed", evidence_ids=surf, basis="Requests seen while loading pages; numeric, UUID, hex-ID and long token path segments were replaced by {id}.", limitations=["Calls triggered by interaction were not observed; bodies, headers and cookies were not recorded."]))
+    hints = net["library_hints"]
+    if hints:
+        names = [f"{h['library']} {h['version']}" + (" (blocked)" if h["blocked"] else "") for h in hints]
+        fids.append(a.finding(category="dependencies", claim="Script file names suggest these libraries and versions: " + _listed(names) + ".", confidence="inferred", evidence_ids=inv, basis="file name", limitations=["Inferred from URL file names only; script contents were not inspected, so the real version may differ."]))
     return fids
 
 
@@ -315,8 +357,14 @@ _FRAMEWORK_HINTS = {
     "actix-web": "a Rust web service (actix-web)",
     "axum": "a Rust web service (axum)",
     "github.com/gin-gonic/gin": "a Go web service (Gin)",
+    "rails": "a Ruby on Rails application",
+    "sinatra": "a Sinatra web application (Ruby)",
+    "laravel/framework": "a Laravel application (PHP)",
+    "symfony/framework-bundle": "a Symfony application (PHP)",
+    "org.springframework.boot:spring-boot-starter-web": "a Spring Boot web service",
+    "flutter": "a Flutter application",
 }
-_LOCK_ECOSYSTEMS = {"npm", "python", "cargo", "go"}
+_LOCK_ECOSYSTEMS = {"npm", "python", "cargo", "go", "ruby", "php", "dart"}
 
 
 def _has_lockfile(repo, manifest_path: str, ecosystem: str) -> bool:
@@ -350,8 +398,9 @@ def _repo_findings(a: Analysis, site: SiteModel) -> list[str]:
     repo = site.repo
     fids: list[str] = []
     sid = repo.structure_evidence if repo else None
-    manifests = [m for m in (repo.manifests if repo else []) if m["data"].get("ecosystem")]
-    if not sid and not manifests:
+    parsed = [m for m in (repo.manifests if repo else []) if m["data"].get("ecosystem")]
+    manifests = [m for m in parsed if m["data"].get("role", "dependencies") == "dependencies"]
+    if not sid and not parsed:
         a.unknowns.append(Unknown("everything", "No repository structure or manifest could be observed within the authorized scope."))
         return fids
 
@@ -420,7 +469,12 @@ def _repo_findings(a: Analysis, site: SiteModel) -> list[str]:
             lock_fids.append(a.finding(category="dependencies", claim=f"No {eco} lockfile was found for {m['path']}, so resolved versions are not recorded in the repository.", confidence="observed", evidence_ids=[sid, m["evidence"]]))
         if d.get("script_names"):
             fids.append(a.finding(category="architecture", claim=f"{m['path']} defines script(s): {_listed(d['script_names'], 15)}.", confidence="observed", evidence_ids=[m["evidence"]], limitations=["Only script names were recorded; commands were not read or run."]))
-        runtime = [(k, v) for k, v in (("Python", d.get("requires_python")), ("Go", d.get("go_version")), ("Rust", d.get("rust_version"))) if v]
+        runtime = [(k, v) for k, v in (
+            ("Python", d.get("requires_python")), ("Go", d.get("go_version")), ("Rust", d.get("rust_version")),
+            ("Ruby", d.get("ruby_version")), ("PHP", d.get("php_version")), ("Java", d.get("java_version")),
+            ("Dart SDK", d.get("dart_sdk")),
+        ) if v]
+        runtime += [(".NET", ", ".join(d["target_frameworks"]))] if d.get("target_frameworks") else []
         runtime += [(k, v) for k, v in d.get("engines", {}).items()]
         if runtime:
             fids.append(a.finding(category="architecture", claim=f"{m['path']} declares runtime requirement(s): " + ", ".join(f"{k} {v}" for k, v in runtime) + ".", confidence="observed", evidence_ids=[m["evidence"]]))
@@ -438,9 +492,13 @@ def _repo_findings(a: Analysis, site: SiteModel) -> list[str]:
         arch_fids.append(a.finding(category="architecture", claim=f"The repository is likely {hint}.", confidence="inferred", evidence_ids=sorted({e for _, e, _ in sources}), basis=basis, limitations=["A declared dependency may be unused; source code was not analysed."]))
     for m in repo.manifests if repo else []:
         if m["data"].get("parse_error"):
-            a.unknowns.append(Unknown(f"dependencies in {m['path']}", f"The manifest did not parse ({m['data']['parse_error']})."))
+            if m["data"].get("role", "dependencies") == "dependencies":
+                a.unknowns.append(Unknown(f"dependencies in {m['path']}", f"The manifest did not parse ({m['data']['parse_error']})."))
+            else:
+                a.unknowns.append(Unknown(f"contents of {m['path']}", f"The file did not parse ({m['data']['parse_error']}); it is not described in this report."))
     if not manifests:
-        a.unknowns.append(Unknown("dependencies", "No supported manifest (package.json, pyproject.toml, requirements*.txt, go.mod, Cargo.toml) was observed."))
+        a.unknowns.append(Unknown("dependencies", "No supported manifest (package.json, pyproject.toml, requirements*.txt, go.mod, Cargo.toml, Gemfile, composer.json, pom.xml, build.gradle(.kts), *.csproj, deno.json, pubspec.yaml) was observed."))
+    extra = _repo_extended_findings(a, repo, sid, parsed, manifests)
 
     a.unknowns.append(Unknown("runtime behaviour", "Nothing was executed, built or installed; behaviour, performance and network use are not observable statically."))
     a.unknowns.append(Unknown("transitive dependencies and their licenses", "Only direct dependencies declared in manifests were read; dependency trees and their licenses were not resolved (no network access)."))
@@ -459,4 +517,238 @@ def _repo_findings(a: Analysis, site: SiteModel) -> list[str]:
         a.suggest("Close repository hygiene gaps", "Add what is missing (tests, CI, a license file) and keep secret files out of the tree: ignore them, ship a placeholder example, and rotate anything that may have been committed.", hygiene)
     if dep_fids:
         a.suggest("Review dependency licenses and advisories", "Resolve the full dependency tree with the ecosystem's tools, record each license, and run an advisory scan; this report covers direct declarations only.", dep_fids)
-    return fids + dep_fids + unbounded_fids + lock_fids + cred_fids + hygiene + arch_fids
+    _repo_extended_suggestions(a, extra)
+    return fids + dep_fids + unbounded_fids + lock_fids + cred_fids + hygiene + arch_fids + [f for group in extra.values() for f in group]
+
+
+# --- containers, CI, hygiene and tooling (local_repo) --------------------------
+
+_IMAGE_PIN_TEXT = {
+    "digest": "pinned by digest", "tag": "version tag", "unpinned": "unpinned", "variable": "set by a build variable",
+    "scratch": "empty base", "stage": "earlier stage", "other": "unrecognized reference",
+}
+_USER_TEXT = {
+    None: "the final stage sets no USER, so it runs as root unless the runtime overrides it",
+    "root": "the final stage sets USER to root",
+    "non-root": "the final stage switches to a non-root USER",
+    "variable": "the final stage sets USER from a build variable",
+}
+_HYGIENE_LABELS = {
+    "gitignore": ".gitignore", "editorconfig": ".editorconfig", "codeowners": "CODEOWNERS",
+    "security_policy": "security policy (SECURITY.md)", "contributing": "contributing guide",
+    "changelog": "changelog", "code_of_conduct": "code of conduct", "pre_commit": "pre-commit config",
+    "dependency_updates": "automated dependency updates (Dependabot or Renovate)",
+}
+_HYGIENE_EXPECTED = ("gitignore", "security_policy", "contributing", "changelog", "codeowners", "dependency_updates")
+_TOOL_FILES = {"ruff": "ruff", "flake8": "flake8", "pylint": "pylint", "mypy": "mypy", "pyright": "pyright",
+               "eslint": "ESLint", "prettier": "Prettier", "biome": "Biome", "pre_commit": "pre-commit"}
+_PY_TOOL_TABLES = {"ruff": "ruff", "black": "black", "isort": "isort", "mypy": "mypy", "pyright": "pyright", "pylint": "pylint", "flake8": "flake8"}
+_NPM_TOOLS = {"eslint": "ESLint", "prettier": "Prettier", "typescript": "TypeScript", "@biomejs/biome": "Biome"}
+# Dependency name (casefolded) -> test framework it suggests.
+_TEST_DEPS = {
+    "jest": "Jest", "vitest": "Vitest", "mocha": "Mocha", "ava": "AVA", "jasmine": "Jasmine", "@playwright/test": "Playwright Test",
+    "cypress": "Cypress", "pytest": "pytest", "nose2": "nose2", "hypothesis": "Hypothesis", "rspec": "RSpec", "minitest": "Minitest",
+    "phpunit/phpunit": "PHPUnit", "pestphp/pest": "Pest", "junit:junit": "JUnit 4", "org.junit.jupiter:junit-jupiter": "JUnit 5",
+    "org.junit.jupiter:junit-jupiter-api": "JUnit 5", "org.testng:testng": "TestNG", "xunit": "xUnit.net", "nunit": "NUnit",
+    "mstest.testframework": "MSTest", "test": "package:test (Dart)", "flutter_test": "flutter_test",
+}
+_TEST_FILES = {"pytest": "pytest", "tox": "tox", "jest": "Jest", "vitest": "Vitest", "playwright": "Playwright Test"}
+
+
+def _role(parsed: list[dict], role: str) -> list[dict]:
+    return [m for m in parsed if m["data"].get("role") == role]
+
+
+def _repo_extended_findings(a: Analysis, repo, sid: str | None, parsed: list[dict], manifests: list[dict]) -> dict[str, list[str]]:
+    """Findings for container, Compose and CI files, hygiene, tooling, tests, entry points and language mix.
+    Returns finding ids grouped for the suggestions that rest on them."""
+    out: dict[str, list[str]] = {k: [] for k in (
+        "containers", "unpinned_images", "root_containers", "ci", "mutable_actions", "permissions", "prt",
+        "hygiene_present", "hygiene_missing", "security_policy", "tooling", "ts_not_strict", "tests", "tasks",
+        "entry_points", "monorepo", "languages",
+    )}
+    if repo is None:
+        return out
+
+    # --- containers ---------------------------------------------------------
+    dockerfiles = _role(parsed, "container")
+    for m in dockerfiles:
+        d = m["data"]
+        stages = d.get("stages", [])
+        images = ", ".join(f"{s['image']} ({_IMAGE_PIN_TEXT.get(s['pin'], s['pin'])})" for s in stages[:10])
+        ports = d.get("exposed_ports", [])
+        claim = f"{m['path']} has {d.get('stage_count', len(stages))} build stage(s) from: {images}; {_USER_TEXT.get(d.get('final_user'), _USER_TEXT[None])}"
+        claim += (f"; it exposes port(s) {', '.join(ports[:10])}." if ports else "; it exposes no ports.")
+        out["containers"].append(a.finding(category="architecture", claim=claim, confidence="observed", evidence_ids=[m["evidence"]], limitations=["Base images were not pulled; their contents, vulnerabilities and effective user are unknown."]))
+        unpinned = [s["image"] for s in stages if s["pin"] == "unpinned"]
+        if unpinned:
+            out["unpinned_images"].append(a.finding(category="security", claim=f"{m['path']} builds from base image(s) without a version tag or digest: {_listed(unpinned)}. ':latest' and untagged references can resolve to different images between builds.", confidence="observed", evidence_ids=[m["evidence"]]))
+        if d.get("final_user") in (None, "root"):
+            out["root_containers"].append(a.finding(category="security", claim=f"The final stage of {m['path']} runs as root ({'USER root' if d.get('final_user') == 'root' else 'no USER instruction'}).", confidence="observed", evidence_ids=[m["evidence"]], limitations=["A runtime (Compose, Kubernetes, docker run --user) may override the user; that was not examined."]))
+    for m in _role(parsed, "compose"):
+        d = m["data"]
+        services = d.get("services", [])
+        parts = [f"{s['name']} ({s['image']}, {_IMAGE_PIN_TEXT.get(s['pin'], s['pin'])})" if s.get("image") else f"{s['name']} ({'built locally' if s.get('build') else 'no image or build'})" for s in services]
+        out["containers"].append(a.finding(category="architecture", claim=f"{m['path']} defines {d.get('service_count', len(services))} service(s): {_listed(parts)}.", confidence="observed", evidence_ids=[m["evidence"]], limitations=["Only service names, image references and build/privileged flags were read; environment values, secrets, volumes and commands were not recorded.", "Flow-style YAML ({...}) is not read by the line-based parser."]))
+        unpinned = [f"{s['name']}: {s['image']}" for s in services if s.get("pin") == "unpinned"]
+        if unpinned:
+            out["unpinned_images"].append(a.finding(category="security", claim=f"{m['path']} runs service image(s) without a version tag or digest: {_listed(unpinned)}.", confidence="observed", evidence_ids=[m["evidence"]]))
+        privileged = [s["name"] for s in services if s.get("privileged")]
+        if privileged:
+            out["root_containers"].append(a.finding(category="security", claim=f"{m['path']} runs service(s) in privileged mode: {_listed(privileged)}.", confidence="observed", evidence_ids=[m["evidence"]]))
+    if dockerfiles:
+        a.unknowns.append(Unknown("container image contents", "Base images were not pulled or scanned; their packages, vulnerabilities and default user are unknown."))
+
+    # --- CI workflows -------------------------------------------------------
+    workflows = _role(parsed, "ci")
+    for m in workflows:
+        d = m["data"]
+        pins = d.get("pin_counts", {})
+        n = d.get("action_count", 0)
+        if n:
+            text = ", ".join(f"{v} {_ACTION_PIN_TEXT.get(k, k)}" for k, v in sorted(pins.items()))
+            out["ci"].append(a.finding(category="security", claim=f"{m['path']} references {n} action(s) or reusable workflow(s): {text}.", confidence="observed", evidence_ids=[m["evidence"]], limitations=["Run steps and secrets use were not examined."]))
+        mutable = [f"{x['uses']}@{x.get('ref', '')}".rstrip("@") for x in d.get("actions", []) if x["pin"] in {"ref", "unpinned", "docker-tag", "docker-unpinned"}]
+        if mutable:
+            out["mutable_actions"].append(a.finding(category="security", claim=f"{len(mutable)} action reference(s) in {m['path']} are not pinned to a full commit SHA or image digest: {_listed(sorted(set(mutable)))}. Tags and branches can be moved to different code.", confidence="observed", evidence_ids=[m["evidence"]]))
+        if not d.get("top_level_permissions"):
+            jobs = d.get("job_permissions_blocks", 0)
+            out["permissions"].append(a.finding(category="security", claim=f"{m['path']} has no top-level permissions block" + (f" ({jobs} job-level block(s) found)" if jobs else "") + ", so jobs without their own block receive the repository's default GITHUB_TOKEN permissions.", confidence="observed", evidence_ids=[m["evidence"]], limitations=["The repository's default token permission setting is not visible in the source tree."]))
+        if d.get("write_all"):
+            out["permissions"].append(a.finding(category="security", claim=f"{m['path']} grants 'write-all' permissions to the GITHUB_TOKEN.", confidence="observed", evidence_ids=[m["evidence"]]))
+        if d.get("pull_request_target"):
+            out["prt"].append(a.finding(category="security", claim=f"{m['path']} is triggered by pull_request_target, which runs in the base repository's context with access to its secrets, including for pull requests from forks.", confidence="observed", evidence_ids=[m["evidence"]], limitations=["Whether the workflow checks out or runs pull-request code was not analysed."]))
+    if workflows:
+        a.unknowns.append(Unknown("CI workflow behaviour", "Workflows were read for action references, permissions and triggers only; their steps, secrets use and results were not examined."))
+
+    if not sid:
+        return out
+    hygiene = repo.hygiene or {}
+
+    # --- hygiene ------------------------------------------------------------
+    present = [f"{label} ({_listed(hygiene[k]['paths'], 2)})" for k, label in _HYGIENE_LABELS.items() if k in hygiene]
+    if present:
+        out["hygiene_present"].append(a.finding(category="quality", claim="Project hygiene files present: " + "; ".join(present) + ".", confidence="observed", evidence_ids=[sid]))
+    missing = [k for k in _HYGIENE_EXPECTED if k not in hygiene]
+    if missing:
+        fid = a.finding(category="quality", claim="Not found: " + ", ".join(_HYGIENE_LABELS[k] for k in missing) + ".", confidence="observed", evidence_ids=[sid], limitations=["Only conventional names in the root, .github/ and docs/ folders were checked; settings held by the hosting service (for example private vulnerability reporting) are not visible."])
+        if "security_policy" in missing:
+            out["security_policy"].append(fid)
+        if any(k != "security_policy" for k in missing):
+            out["hygiene_missing"].append(fid)
+
+    # --- lint, format and type-check tooling ----------------------------------
+    tools: dict[str, list[str]] = {}
+    tool_ids: set[str] = {sid}
+    for key, label in _TOOL_FILES.items():
+        if key in hygiene:
+            tools.setdefault(label, []).append(_listed(hygiene[key]["paths"], 2))
+    for m in manifests:
+        d = m["data"]
+        for table in d.get("tools", []):
+            if table.casefold() in _PY_TOOL_TABLES:
+                tools.setdefault(_PY_TOOL_TABLES[table.casefold()], []).append(f"[tool.{table}] in {m['path']}")
+                tool_ids.add(m["evidence"])
+        for dep in d.get("dependencies", []):
+            label = _NPM_TOOLS.get(dep["name"].casefold()) if d.get("ecosystem") == "npm" else None
+            if label:
+                tools.setdefault(label, []).append(f"{dep['group']} dependency in {m['path']}")
+                tool_ids.add(m["evidence"])
+        if "eslintConfig" in d.get("config_keys", []):
+            tools.setdefault("ESLint", []).append(f"eslintConfig in {m['path']}")
+            tool_ids.add(m["evidence"])
+    for m in _role(parsed, "config"):
+        tool_ids.add(m["evidence"])
+        strict = m["data"].get("strict")
+        tools.setdefault("TypeScript", []).append(f"{m['path']} (strict: {'on' if strict else 'off' if strict is False else 'not set'})")
+        if strict is not True:
+            out["ts_not_strict"].append(a.finding(category="quality", claim=f"{m['path']} does not enable compilerOptions.strict" + (" (strict is set to false)." if strict is False else "."), confidence="observed", evidence_ids=[m["evidence"]], limitations=["An extended base configuration may enable it; 'extends' targets were not followed."] if m["data"].get("extends") else []))
+    if tools:
+        text = "; ".join(f"{name}: {_listed(sorted(set(where)), 3)}" for name, where in sorted(tools.items()))
+        out["tooling"].append(a.finding(category="quality", claim=f"Lint, format and type-check tooling is configured or declared: {text}.", confidence="observed", evidence_ids=sorted(tool_ids), limitations=["Configuration was detected by file name, manifest table or dependency; tools were not run and setup.cfg/tox.ini sections were not read."]))
+
+    # --- test frameworks (inferred) --------------------------------------------
+    tests: dict[str, list[str]] = {}
+    test_ids: set[str] = set()
+    for m in manifests:
+        d = m["data"]
+        for dep in d.get("dependencies", []):
+            label = _TEST_DEPS.get(dep["name"].casefold())
+            if label and not (label.startswith("package:test") and d.get("ecosystem") != "dart"):
+                tests.setdefault(label, []).append(f"'{dep['name']}' is declared in {m['path']}")
+                test_ids.add(m["evidence"])
+        if "pytest" in [t.casefold() for t in d.get("tools", [])]:
+            tests.setdefault("pytest", []).append(f"[tool.pytest] in {m['path']}")
+            test_ids.add(m["evidence"])
+        if "test" in d.get("script_names", []):
+            tests.setdefault(f"the '{'deno task' if d.get('ecosystem') == 'deno' else 'npm'} test' script", []).append(f"script 'test' in {m['path']}")
+            test_ids.add(m["evidence"])
+        if d.get("ecosystem") == "cargo":
+            tests.setdefault("cargo test (built into Cargo)", []).append(f"{m['path']} is a Cargo manifest")
+            test_ids.add(m["evidence"])
+    for key, label in _TEST_FILES.items():
+        if key in hygiene:
+            tests.setdefault(label, []).append(f"{_listed(hygiene[key]['paths'], 2)} present")
+            test_ids.add(sid)
+    if "go_test" in hygiene:
+        tests.setdefault("go test", []).append(f"{hygiene['go_test']['count']} *_test.go file(s)")
+        test_ids.add(sid)
+    if tests:
+        basis = "; ".join(f"{label}: {', '.join(sorted(set(src))[:3])}" for label, src in sorted(tests.items()))
+        out["tests"].append(a.finding(category="quality", claim="Tests are probably run with: " + ", ".join(sorted(tests)) + ".", confidence="inferred", evidence_ids=sorted(test_ids), basis=basis, limitations=["Declared or configured frameworks may be unused; tests were not run."]))
+
+    # --- task runners and entry points -------------------------------------------
+    for m in _role(parsed, "tasks"):
+        targets = m["data"].get("targets", [])
+        if targets:
+            out["tasks"].append(a.finding(category="architecture", claim=f"{m['path']} defines target(s): {_listed(targets, 15)}.", confidence="observed", evidence_ids=[m["evidence"]], limitations=["Only target names were recorded; commands were not read or run."]))
+    for m in manifests:
+        d = m["data"]
+        commands = d.get("entry_points", []) or d.get("bin_names", [])
+        if commands:
+            out["entry_points"].append(a.finding(category="architecture", claim=f"{m['path']} declares command-line entry point(s): {_listed(commands, 15)}.", confidence="observed", evidence_ids=[m["evidence"]], limitations=["Only command names were recorded; the referenced modules were not read."]))
+        if d.get("entry_fields"):
+            out["entry_points"].append(a.finding(category="architecture", claim=f"{m['path']} declares package entry field(s): {', '.join(d['entry_fields'])}.", confidence="observed", evidence_ids=[m["evidence"]], limitations=["Field names only; the paths they point to were not recorded."]))
+    mono: list[tuple[str, str]] = []
+    for m in manifests:
+        d = m["data"]
+        if d.get("workspace_patterns"):
+            mono.append((m["evidence"], f"{m['path']} declares workspaces {_listed(d['workspace_patterns'], 5)}"))
+        elif d.get("workspaces") or d.get("workspace"):
+            mono.append((m["evidence"], f"{m['path']} declares a workspace"))
+        if d.get("module_count"):
+            mono.append((m["evidence"], f"{m['path']} lists {d['module_count']} Maven module(s)"))
+    if mono:
+        out["monorepo"].append(a.finding(category="architecture", claim="The repository is likely a multi-package workspace (monorepo).", confidence="inferred", evidence_ids=sorted({e for e, _ in mono}), basis="; ".join(b for _, b in mono)))
+
+    # --- language mix ------------------------------------------------------
+    if repo.languages:
+        langs = ", ".join(f"{k} ({v})" for k, v in list(repo.languages.items())[:10])
+        out["languages"].append(a.finding(category="architecture", claim=f"Files by language (by extension): {langs}.", confidence="observed", evidence_ids=[sid], limitations=["Counted by file extension only; lines were not counted and generated files outside skipped folders are included."]))
+    return out
+
+
+_ACTION_PIN_TEXT = {
+    "sha": "pinned to a full commit SHA", "ref": "pinned to a tag or branch", "local": "local", "expression": "set by an expression",
+    "unpinned": "without a ref", "docker-digest": "Docker image(s) pinned by digest", "docker-tag": "Docker image(s) by tag",
+    "docker-unpinned": "unpinned Docker image(s)",
+}
+
+
+def _repo_extended_suggestions(a: Analysis, f: dict[str, list[str]]) -> None:
+    if f["unpinned_images"]:
+        a.suggest("Pin container base images", "Give every base and service image an explicit version tag and, for reproducible builds, a digest (image:tag@sha256:…); let a dependency-update tool propose new pins.", f["unpinned_images"])
+    if f["root_containers"]:
+        a.suggest("Run containers as a non-root user", "Create an unprivileged user in the final image stage and switch to it with USER; avoid privileged mode and grant only the specific capabilities a service needs.", f["root_containers"])
+    if f["mutable_actions"]:
+        a.suggest("Pin CI actions to commit SHAs", "Reference third-party actions by full commit SHA (keep the tag in a comment) and let Dependabot or Renovate update the pins.", f["mutable_actions"])
+    if f["permissions"]:
+        a.suggest("Declare least-privilege workflow permissions", "Add a top-level 'permissions:' block (for example 'contents: read') to each workflow and grant write scopes only to the jobs that need them.", f["permissions"])
+    if f["prt"]:
+        a.suggest("Review pull_request_target workflows", "Make sure workflows triggered by pull_request_target never check out or run pull-request code with secrets available; use pull_request for untrusted code.", f["prt"])
+    if f["security_policy"]:
+        a.suggest("Add a security policy", "Add SECURITY.md describing supported versions and how to report a vulnerability privately.", f["security_policy"])
+    if f["hygiene_missing"]:
+        a.suggest("Add contributor and maintenance files", "Add the missing files listed in the finding (for example .gitignore, CONTRIBUTING, a changelog, CODEOWNERS, and Dependabot or Renovate configuration) as they fit the project.", f["hygiene_missing"])
+    if f["ts_not_strict"]:
+        a.suggest("Enable strict type checking", "Turn on compilerOptions.strict in tsconfig.json, fixing or suppressing the resulting errors incrementally.", f["ts_not_strict"])

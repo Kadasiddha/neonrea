@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Invented fixture for NeonREA tests; never built. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.example.lantern</groupId>
+  <artifactId>garden-sync</artifactId>
+  <version>0.3.0</version>
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <lantern.core.version>0.3.0</lantern.core.version>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>org.example.lantern</groupId>
+      <artifactId>garden-core</artifactId>
+      <version>${lantern.core.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.example.lantern</groupId>
+      <artifactId>garden-weather</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>5.10.2</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>

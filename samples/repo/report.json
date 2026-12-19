@@ -2,7 +2,7 @@
   "schema_version": "neonrea.report/0.1",
   "tool": {
     "name": "neonrea",
-    "version": "0.1.0"
+    "version": "0.2.0.dev0"
   },
   "generated_at": "2026-12-19T12:00:00+00:00",
   "observed_at": "2026-12-19T12:00:00+00:00",
@@ -39,6 +39,170 @@
   "evidence": [
     {
       "id": "E0001",
+      "target": "Dockerfile",
+      "observation_type": "repo_manifest",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": null,
+      "summary": "Dockerfile Dockerfile: 2 stage(s), 1 exposed port(s)",
+      "reference": "repo:Dockerfile",
+      "data": {
+        "ecosystem": "docker",
+        "dependencies": [],
+        "stages": [
+          {
+            "image": "node:latest",
+            "pin": "unpinned",
+            "user": null
+          },
+          {
+            "image": "python:3.12-slim",
+            "pin": "tag",
+            "user": "non-root"
+          }
+        ],
+        "stage_count": 2,
+        "exposed_ports": [
+          "8000"
+        ],
+        "final_user": "non-root",
+        "healthcheck": false,
+        "manifest_kind": "Dockerfile",
+        "role": "container",
+        "sha256": "8947b27793a0c957c116f264025d56edb1c13e125c914035292786316d59a0bb",
+        "bytes": 389
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Only base image references, exposed ports and whether a USER is set were recorded; ENV, ARG, RUN and COPY values were not."
+      ],
+      "source": "neonrea.observe_repo",
+      "permissions_scope": "auth-repo-001",
+      "redactions": []
+    },
+    {
+      "id": "E0002",
+      "target": "Gemfile",
+      "observation_type": "repo_manifest",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": null,
+      "summary": "Gemfile manifest Gemfile: 3 dependency entries",
+      "reference": "repo:Gemfile",
+      "data": {
+        "ecosystem": "ruby",
+        "dependencies": [
+          {
+            "name": "sinatra",
+            "spec": "~> 4.0",
+            "group": "runtime",
+            "pin": "range"
+          },
+          {
+            "name": "puma",
+            "spec": "(none)",
+            "group": "runtime",
+            "pin": "unbounded"
+          },
+          {
+            "name": "rspec",
+            "spec": "3.13.0",
+            "group": "test",
+            "pin": "exact"
+          }
+        ],
+        "dependencies_truncated": false,
+        "ruby_version": "3.3.0",
+        "index_urls": [
+          {
+            "option": "source",
+            "url": "https://rubygems.org"
+          }
+        ],
+        "manifest_kind": "Gemfile",
+        "role": "dependencies",
+        "sha256": "2afd59690950e710843a86d2207b1849e784f496ce2c882dfc20ee0afffa334f",
+        "bytes": 191
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Only dependency names, version specifiers and selected metadata were recorded."
+      ],
+      "source": "neonrea.observe_repo",
+      "permissions_scope": "auth-repo-001",
+      "redactions": []
+    },
+    {
+      "id": "E0003",
+      "target": "Makefile",
+      "observation_type": "repo_manifest",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": null,
+      "summary": "Makefile Makefile: 2 target name(s)",
+      "reference": "repo:Makefile",
+      "data": {
+        "ecosystem": "make",
+        "dependencies": [],
+        "targets": [
+          "build",
+          "test"
+        ],
+        "manifest_kind": "Makefile",
+        "role": "tasks",
+        "sha256": "c7bcddf494f1373ffa285cd0410b0fab9e4981e7c5a7972eafde737e3dd84d5f",
+        "bytes": 140
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Only target or recipe names were recorded; their commands were not read or run."
+      ],
+      "source": "neonrea.observe_repo",
+      "permissions_scope": "auth-repo-001",
+      "redactions": []
+    },
+    {
+      "id": "E0004",
+      "target": "docker-compose.yml",
+      "observation_type": "repo_manifest",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": null,
+      "summary": "Compose file docker-compose.yml: 2 service(s)",
+      "reference": "repo:docker-compose.yml",
+      "data": {
+        "ecosystem": "compose",
+        "dependencies": [],
+        "services": [
+          {
+            "name": "app",
+            "image": "lantern/garden-app:0.3.0",
+            "pin": "tag",
+            "build": true,
+            "privileged": false
+          },
+          {
+            "name": "cache",
+            "image": "redis",
+            "pin": "unpinned",
+            "build": false,
+            "privileged": false
+          }
+        ],
+        "service_count": 2,
+        "services_truncated": false,
+        "flow_style": false,
+        "manifest_kind": "compose",
+        "role": "compose",
+        "sha256": "68c4ea88b8e4b0e84fe812baeb279a43387276ccdb14ad1f34e61ef75f8ec8bf",
+        "bytes": 378
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Only service names, image references and build/privileged flags were recorded; environment values, secrets, volumes and commands were not."
+      ],
+      "source": "neonrea.observe_repo",
+      "permissions_scope": "auth-repo-001",
+      "redactions": []
+    },
+    {
+      "id": "E0005",
       "target": "package.json",
       "observation_type": "repo_manifest",
       "observed_at": "2026-12-19T12:00:00+00:00",
@@ -97,7 +261,12 @@
         "declared_license": "MIT",
         "private": true,
         "workspaces": false,
+        "workspace_patterns": [],
+        "bin_names": [],
+        "entry_fields": [],
+        "config_keys": [],
         "manifest_kind": "package.json",
+        "role": "dependencies",
         "sha256": "aab290f4d1fdfc6483ceb76659c89e2038e4b6244671af427085dc842a47676b",
         "bytes": 441
       },
@@ -110,7 +279,55 @@
       "redactions": []
     },
     {
-      "id": "E0002",
+      "id": "E0006",
+      "target": "pom.xml",
+      "observation_type": "repo_manifest",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": null,
+      "summary": "pom.xml manifest pom.xml: 3 dependency entries",
+      "reference": "repo:pom.xml",
+      "data": {
+        "ecosystem": "maven",
+        "dependencies": [
+          {
+            "name": "org.example.lantern:garden-core",
+            "spec": "0.3.0",
+            "group": "runtime",
+            "pin": "exact"
+          },
+          {
+            "name": "org.example.lantern:garden-weather",
+            "spec": "(managed or inherited)",
+            "group": "runtime",
+            "pin": "other"
+          },
+          {
+            "name": "org.junit.jupiter:junit-jupiter",
+            "spec": "5.10.2",
+            "group": "test",
+            "pin": "exact"
+          }
+        ],
+        "dependencies_truncated": false,
+        "java_version": "21",
+        "packaging": null,
+        "has_parent": false,
+        "module_count": 0,
+        "manifest_kind": "pom.xml",
+        "role": "dependencies",
+        "sha256": "edee42d325d93ee4e2c9eb5118565a40020761a3bea026689cc28dba601c1dff",
+        "bytes": 960
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Only dependency names, version specifiers and selected metadata were recorded."
+      ],
+      "source": "neonrea.observe_repo",
+      "permissions_scope": "auth-repo-001",
+      "redactions": []
+    },
+    {
+      "id": "E0007",
       "target": "pyproject.toml",
       "observation_type": "repo_manifest",
       "observed_at": "2026-12-19T12:00:00+00:00",
@@ -157,7 +374,10 @@
           }
         ],
         "declared_license": "MIT",
+        "entry_points": [],
+        "tools": [],
         "manifest_kind": "pyproject.toml",
+        "role": "dependencies",
         "sha256": "4c865eac47f3c7d0b258b91230fcde88a2c8a3c08933646757d40ff6bd7fb924",
         "bytes": 401
       },
@@ -170,7 +390,7 @@
       "redactions": []
     },
     {
-      "id": "E0003",
+      "id": "E0008",
       "target": "requirements.txt",
       "observation_type": "repo_manifest",
       "observed_at": "2026-12-19T12:00:00+00:00",
@@ -210,6 +430,7 @@
           }
         ],
         "manifest_kind": "requirements.txt",
+        "role": "dependencies",
         "sha256": "4cd56c7b426445daa2f9b02a0260a1aa6fc24889151201a09537b9855ff01fc9",
         "bytes": 354
       },
@@ -222,26 +443,74 @@
       "redactions": []
     },
     {
-      "id": "E0004",
+      "id": "E0009",
+      "target": ".github/workflows/ci.yml",
+      "observation_type": "repo_manifest",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": null,
+      "summary": "Workflow .github/workflows/ci.yml: 2 action reference(s)",
+      "reference": "repo:.github/workflows/ci.yml",
+      "data": {
+        "ecosystem": "github-actions",
+        "dependencies": [],
+        "actions": [
+          {
+            "uses": "actions/checkout",
+            "ref": "3f1c2b9e8d7a…",
+            "kind": "action",
+            "pin": "sha"
+          },
+          {
+            "uses": "actions/setup-python",
+            "ref": "v5",
+            "kind": "action",
+            "pin": "ref"
+          }
+        ],
+        "action_count": 2,
+        "pin_counts": {
+          "ref": 1,
+          "sha": 1
+        },
+        "top_level_permissions": false,
+        "job_permissions_blocks": 0,
+        "write_all": false,
+        "pull_request_target": false,
+        "manifest_kind": "github-workflow",
+        "role": "ci",
+        "sha256": "56683a19b3e2366fe1bf787fa18635c12b06bd91499e87da12c65ff9821bdabf",
+        "bytes": 276
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Only action references, permissions blocks and triggers were recorded; run steps and secrets were not."
+      ],
+      "source": "neonrea.observe_repo",
+      "permissions_scope": "auth-repo-001",
+      "redactions": []
+    },
+    {
+      "id": "E0010",
       "target": ".",
       "observation_type": "repo_structure",
       "observed_at": "2026-12-19T12:00:00+00:00",
       "source_timestamp": null,
-      "summary": "Repository tree: 10 files in 4 top-level directories; 1 CI config(s), 1 license file(s), 0 lockfile(s), 0 secret-like file(s) not read",
+      "summary": "Repository tree: 16 files in 4 top-level directories; 1 CI config(s), 1 license file(s), 0 lockfile(s), 0 secret-like file(s) not read",
       "reference": "repo:.",
       "data": {
-        "files": 10,
-        "total_bytes": 3369,
+        "files": 16,
+        "total_bytes": 5597,
         "extensions_top15": {
+          "(none)": 5,
           ".js": 2,
-          "(none)": 1,
+          ".yml": 2,
           ".json": 1,
           ".jsx": 1,
           ".md": 1,
           ".py": 1,
           ".toml": 1,
           ".txt": 1,
-          ".yml": 1
+          ".xml": 1
         },
         "top_level_dirs": [
           ".github",
@@ -255,8 +524,8 @@
         "ci_configs": [
           {
             "path": ".github/workflows/ci.yml",
-            "bytes": 144,
-            "sha256": "4a4135860b5175f6e89d7ca3a7f1333e1f4a20c2b690dcd03f4213058a7faf87"
+            "bytes": 276,
+            "sha256": "56683a19b3e2366fe1bf787fa18635c12b06bd91499e87da12c65ff9821bdabf"
           }
         ],
         "license_files": [
@@ -275,10 +544,48 @@
         ],
         "lockfiles": [],
         "manifests": [
+          "Gemfile",
           "package.json",
+          "pom.xml",
           "pyproject.toml",
           "requirements.txt"
         ],
+        "build_and_ci_files": [
+          {
+            "path": "Dockerfile",
+            "kind": "Dockerfile"
+          },
+          {
+            "path": "Makefile",
+            "kind": "Makefile"
+          },
+          {
+            "path": "docker-compose.yml",
+            "kind": "compose"
+          },
+          {
+            "path": ".github/workflows/ci.yml",
+            "kind": "github-workflow"
+          }
+        ],
+        "languages_by_extension": {
+          "JavaScript": 3,
+          "Python": 1
+        },
+        "hygiene": {
+          "editorconfig": {
+            "count": 1,
+            "paths": [
+              ".editorconfig"
+            ]
+          },
+          "makefile": {
+            "count": 1,
+            "paths": [
+              "Makefile"
+            ]
+          }
+        },
         "secret_like_files": [],
         "secret_like_count": 0,
         "skipped_dirs": {},
@@ -292,7 +599,8 @@
         "Static listing only; no code was executed, built or installed.",
         "Only names, sizes and SHA-256 hashes of notable files were recorded; source contents were not copied.",
         "Folders named .git, .tox, .venv, __pycache__, build, dist, node_modules, venv were skipped and symbolic links were not followed.",
-        "License ids are a heuristic match on the first 2 KB of each license file."
+        "License ids are a heuristic match on the first 2 KB of each license file.",
+        "Hygiene and tooling files were detected by conventional names and locations only."
       ],
       "source": "neonrea.observe_repo",
       "permissions_scope": "auth-repo-001",
@@ -304,10 +612,10 @@
     {
       "id": "F001",
       "category": "architecture",
-      "claim": "10 file(s) were listed across 4 top-level director(ies); most common extensions: .js (2), (none) (1), .json (1), .jsx (1), .md (1).",
+      "claim": "16 file(s) were listed across 4 top-level director(ies); most common extensions: (none) (5), .js (2), .yml (2), .json (1), .jsx (1).",
       "confidence": "observed",
       "evidence_ids": [
-        "E0004"
+        "E0010"
       ],
       "basis": "",
       "limitations": [
@@ -320,7 +628,7 @@
       "claim": "Test directories are present: tests.",
       "confidence": "observed",
       "evidence_ids": [
-        "E0004"
+        "E0010"
       ],
       "basis": "",
       "limitations": [
@@ -333,7 +641,7 @@
       "claim": "CI workflows present: .github/workflows/ci.yml.",
       "confidence": "observed",
       "evidence_ids": [
-        "E0004"
+        "E0010"
       ],
       "basis": "",
       "limitations": [
@@ -346,7 +654,7 @@
       "claim": "License file LICENSE declares MIT.",
       "confidence": "observed",
       "evidence_ids": [
-        "E0004"
+        "E0010"
       ],
       "basis": "",
       "limitations": [
@@ -359,7 +667,7 @@
       "claim": "A README is present: README.md.",
       "confidence": "observed",
       "evidence_ids": [
-        "E0004"
+        "E0010"
       ],
       "basis": "",
       "limitations": []
@@ -367,10 +675,10 @@
     {
       "id": "F006",
       "category": "dependencies",
-      "claim": "package.json declares 2 dev, 4 runtime dependenc(ies); specifiers: 1 exact, 3 range, 2 unbounded.",
+      "claim": "Gemfile declares 2 runtime, 1 test dependenc(ies); specifiers: 1 exact, 1 range, 1 unbounded.",
       "confidence": "observed",
       "evidence_ids": [
-        "E0001"
+        "E0002"
       ],
       "basis": "",
       "limitations": [
@@ -380,10 +688,10 @@
     {
       "id": "F007",
       "category": "dependencies",
-      "claim": "2 dependenc(ies) in package.json are unpinned with no version bound: tiny-plot-helper (*), eslint (latest).",
+      "claim": "1 dependenc(ies) in Gemfile are unpinned with no version bound: puma ((none)).",
       "confidence": "observed",
       "evidence_ids": [
-        "E0001"
+        "E0002"
       ],
       "basis": "",
       "limitations": []
@@ -391,11 +699,11 @@
     {
       "id": "F008",
       "category": "dependencies",
-      "claim": "No npm lockfile was found for package.json, so resolved versions are not recorded in the repository.",
+      "claim": "No ruby lockfile was found for Gemfile, so resolved versions are not recorded in the repository.",
       "confidence": "observed",
       "evidence_ids": [
-        "E0004",
-        "E0001"
+        "E0010",
+        "E0002"
       ],
       "basis": "",
       "limitations": []
@@ -403,10 +711,57 @@
     {
       "id": "F009",
       "category": "architecture",
+      "claim": "Gemfile declares runtime requirement(s): Ruby 3.3.0.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0002"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F010",
+      "category": "dependencies",
+      "claim": "package.json declares 2 dev, 4 runtime dependenc(ies); specifiers: 1 exact, 3 range, 2 unbounded.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0005"
+      ],
+      "basis": "",
+      "limitations": [
+        "Direct dependencies only; transitive dependencies are not resolved."
+      ]
+    },
+    {
+      "id": "F011",
+      "category": "dependencies",
+      "claim": "2 dependenc(ies) in package.json are unpinned with no version bound: tiny-plot-helper (*), eslint (latest).",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0005"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F012",
+      "category": "dependencies",
+      "claim": "No npm lockfile was found for package.json, so resolved versions are not recorded in the repository.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0010",
+        "E0005"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F013",
+      "category": "architecture",
       "claim": "package.json defines script(s): build, dev, test.",
       "confidence": "observed",
       "evidence_ids": [
-        "E0001"
+        "E0005"
       ],
       "basis": "",
       "limitations": [
@@ -414,81 +769,23 @@
       ]
     },
     {
-      "id": "F010",
+      "id": "F014",
       "category": "architecture",
       "claim": "package.json declares runtime requirement(s): node >=20.",
       "confidence": "observed",
       "evidence_ids": [
-        "E0001"
-      ],
-      "basis": "",
-      "limitations": []
-    },
-    {
-      "id": "F011",
-      "category": "dependencies",
-      "claim": "pyproject.toml declares 1 optional:dev, 3 runtime dependenc(ies); specifiers: 1 exact, 2 range, 1 unbounded.",
-      "confidence": "observed",
-      "evidence_ids": [
-        "E0002"
-      ],
-      "basis": "",
-      "limitations": [
-        "Direct dependencies only; transitive dependencies are not resolved."
-      ]
-    },
-    {
-      "id": "F012",
-      "category": "dependencies",
-      "claim": "1 dependenc(ies) in pyproject.toml are unpinned with no version bound: click ((none)).",
-      "confidence": "observed",
-      "evidence_ids": [
-        "E0002"
-      ],
-      "basis": "",
-      "limitations": []
-    },
-    {
-      "id": "F013",
-      "category": "dependencies",
-      "claim": "No python lockfile was found for pyproject.toml, so resolved versions are not recorded in the repository.",
-      "confidence": "observed",
-      "evidence_ids": [
-        "E0004",
-        "E0002"
-      ],
-      "basis": "",
-      "limitations": []
-    },
-    {
-      "id": "F014",
-      "category": "architecture",
-      "claim": "pyproject.toml declares runtime requirement(s): Python >=3.11.",
-      "confidence": "observed",
-      "evidence_ids": [
-        "E0002"
+        "E0005"
       ],
       "basis": "",
       "limitations": []
     },
     {
       "id": "F015",
-      "category": "architecture",
-      "claim": "pyproject.toml declares build backend hatchling.build.",
-      "confidence": "observed",
-      "evidence_ids": [
-        "E0002"
-      ],
-      "basis": "",
-      "limitations": []
-    },
-    {
-      "id": "F016",
       "category": "dependencies",
-      "claim": "requirements.txt declares 3 runtime dependenc(ies); specifiers: 1 exact, 1 range, 1 url.",
+      "claim": "pom.xml declares 2 runtime, 1 test dependenc(ies); specifiers: 2 exact, 1 other.",
       "confidence": "observed",
       "evidence_ids": [
-        "E0003"
+        "E0006"
       ],
       "basis": "",
       "limitations": [
@@ -496,31 +793,300 @@
       ]
     },
     {
-      "id": "F017",
-      "category": "security",
-      "claim": "2 URL(s) in requirements.txt embed credentials (garden-shared, --extra-index-url); the credentials were removed before storage.",
+      "id": "F016",
+      "category": "architecture",
+      "claim": "pom.xml declares runtime requirement(s): Java 21.",
       "confidence": "observed",
       "evidence_ids": [
-        "E0003"
+        "E0006"
       ],
       "basis": "",
       "limitations": []
     },
     {
+      "id": "F017",
+      "category": "dependencies",
+      "claim": "pyproject.toml declares 1 optional:dev, 3 runtime dependenc(ies); specifiers: 1 exact, 2 range, 1 unbounded.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0007"
+      ],
+      "basis": "",
+      "limitations": [
+        "Direct dependencies only; transitive dependencies are not resolved."
+      ]
+    },
+    {
       "id": "F018",
+      "category": "dependencies",
+      "claim": "1 dependenc(ies) in pyproject.toml are unpinned with no version bound: click ((none)).",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0007"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F019",
+      "category": "dependencies",
+      "claim": "No python lockfile was found for pyproject.toml, so resolved versions are not recorded in the repository.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0010",
+        "E0007"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F020",
+      "category": "architecture",
+      "claim": "pyproject.toml declares runtime requirement(s): Python >=3.11.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0007"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F021",
+      "category": "architecture",
+      "claim": "pyproject.toml declares build backend hatchling.build.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0007"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F022",
+      "category": "dependencies",
+      "claim": "requirements.txt declares 3 runtime dependenc(ies); specifiers: 1 exact, 1 range, 1 url.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0008"
+      ],
+      "basis": "",
+      "limitations": [
+        "Direct dependencies only; transitive dependencies are not resolved."
+      ]
+    },
+    {
+      "id": "F023",
+      "category": "security",
+      "claim": "2 URL(s) in requirements.txt embed credentials (garden-shared, --extra-index-url); the credentials were removed before storage.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0008"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F024",
       "category": "architecture",
       "claim": "The repository is likely a React application or library.",
       "confidence": "inferred",
       "evidence_ids": [
-        "E0001"
+        "E0005"
       ],
       "basis": "'react' is a runtime dependency in package.json",
       "limitations": [
         "A declared dependency may be unused; source code was not analysed."
       ]
+    },
+    {
+      "id": "F025",
+      "category": "architecture",
+      "claim": "The repository is likely a Sinatra web application (Ruby).",
+      "confidence": "inferred",
+      "evidence_ids": [
+        "E0002"
+      ],
+      "basis": "'sinatra' is a runtime dependency in Gemfile",
+      "limitations": [
+        "A declared dependency may be unused; source code was not analysed."
+      ]
+    },
+    {
+      "id": "F026",
+      "category": "architecture",
+      "claim": "Dockerfile has 2 build stage(s) from: node:latest (unpinned), python:3.12-slim (version tag); the final stage switches to a non-root USER; it exposes port(s) 8000.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0001"
+      ],
+      "basis": "",
+      "limitations": [
+        "Base images were not pulled; their contents, vulnerabilities and effective user are unknown."
+      ]
+    },
+    {
+      "id": "F027",
+      "category": "security",
+      "claim": "Dockerfile builds from base image(s) without a version tag or digest: node:latest. ':latest' and untagged references can resolve to different images between builds.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0001"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F028",
+      "category": "architecture",
+      "claim": "docker-compose.yml defines 2 service(s): app (lantern/garden-app:0.3.0, version tag), cache (redis, unpinned).",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0004"
+      ],
+      "basis": "",
+      "limitations": [
+        "Only service names, image references and build/privileged flags were read; environment values, secrets, volumes and commands were not recorded.",
+        "Flow-style YAML ({...}) is not read by the line-based parser."
+      ]
+    },
+    {
+      "id": "F029",
+      "category": "security",
+      "claim": "docker-compose.yml runs service image(s) without a version tag or digest: cache: redis.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0004"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F030",
+      "category": "security",
+      "claim": ".github/workflows/ci.yml references 2 action(s) or reusable workflow(s): 1 pinned to a tag or branch, 1 pinned to a full commit SHA.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0009"
+      ],
+      "basis": "",
+      "limitations": [
+        "Run steps and secrets use were not examined."
+      ]
+    },
+    {
+      "id": "F031",
+      "category": "security",
+      "claim": "1 action reference(s) in .github/workflows/ci.yml are not pinned to a full commit SHA or image digest: actions/setup-python@v5. Tags and branches can be moved to different code.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0009"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F032",
+      "category": "security",
+      "claim": ".github/workflows/ci.yml has no top-level permissions block, so jobs without their own block receive the repository's default GITHUB_TOKEN permissions.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0009"
+      ],
+      "basis": "",
+      "limitations": [
+        "The repository's default token permission setting is not visible in the source tree."
+      ]
+    },
+    {
+      "id": "F033",
+      "category": "quality",
+      "claim": "Project hygiene files present: .editorconfig (.editorconfig).",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0010"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F034",
+      "category": "quality",
+      "claim": "Not found: .gitignore, security policy (SECURITY.md), contributing guide, changelog, CODEOWNERS, automated dependency updates (Dependabot or Renovate).",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0010"
+      ],
+      "basis": "",
+      "limitations": [
+        "Only conventional names in the root, .github/ and docs/ folders were checked; settings held by the hosting service (for example private vulnerability reporting) are not visible."
+      ]
+    },
+    {
+      "id": "F035",
+      "category": "quality",
+      "claim": "Lint, format and type-check tooling is configured or declared: ESLint: dev dependency in package.json.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0005",
+        "E0010"
+      ],
+      "basis": "",
+      "limitations": [
+        "Configuration was detected by file name, manifest table or dependency; tools were not run and setup.cfg/tox.ini sections were not read."
+      ]
+    },
+    {
+      "id": "F036",
+      "category": "quality",
+      "claim": "Tests are probably run with: JUnit 5, RSpec, pytest, the 'npm test' script.",
+      "confidence": "inferred",
+      "evidence_ids": [
+        "E0002",
+        "E0005",
+        "E0006",
+        "E0007"
+      ],
+      "basis": "JUnit 5: 'org.junit.jupiter:junit-jupiter' is declared in pom.xml; RSpec: 'rspec' is declared in Gemfile; pytest: 'pytest' is declared in pyproject.toml; the 'npm test' script: script 'test' in package.json",
+      "limitations": [
+        "Declared or configured frameworks may be unused; tests were not run."
+      ]
+    },
+    {
+      "id": "F037",
+      "category": "architecture",
+      "claim": "Makefile defines target(s): build, test.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0003"
+      ],
+      "basis": "",
+      "limitations": [
+        "Only target names were recorded; commands were not read or run."
+      ]
+    },
+    {
+      "id": "F038",
+      "category": "architecture",
+      "claim": "Files by language (by extension): JavaScript (3), Python (1).",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0010"
+      ],
+      "basis": "",
+      "limitations": [
+        "Counted by file extension only; lines were not counted and generated files outside skipped folders are included."
+      ]
     }
   ],
   "unknowns": [
+    {
+      "topic": "container image contents",
+      "reason": "Base images were not pulled or scanned; their packages, vulnerabilities and default user are unknown."
+    },
+    {
+      "topic": "CI workflow behaviour",
+      "reason": "Workflows were read for action references, permissions and triggers only; their steps, secrets use and results were not examined."
+    },
     {
       "topic": "runtime behaviour",
       "reason": "Nothing was executed, built or installed; behaviour, performance and network use are not observable statically."
@@ -549,7 +1115,8 @@
       "detail": "Replace '*', 'latest' and unconstrained entries with explicit version ranges or exact pins so installs are reproducible.",
       "based_on": [
         "F007",
-        "F012"
+        "F011",
+        "F018"
       ],
       "template_id": "",
       "category": "",
@@ -561,7 +1128,8 @@
       "detail": "Generate and commit the ecosystem's lockfile so builds resolve the same versions and can be audited.",
       "based_on": [
         "F008",
-        "F013"
+        "F012",
+        "F019"
       ],
       "template_id": "",
       "category": "",
@@ -572,7 +1140,7 @@
       "title": "Remove credentials from dependency URLs",
       "detail": "Rotate any token that appeared in a manifest, then use a credential helper, environment variable or package-registry auth instead of embedding it in URLs.",
       "based_on": [
-        "F017"
+        "F023"
       ],
       "template_id": "",
       "category": "",
@@ -584,8 +1152,66 @@
       "detail": "Resolve the full dependency tree with the ecosystem's tools, record each license, and run an advisory scan; this report covers direct declarations only.",
       "based_on": [
         "F006",
-        "F011",
-        "F016"
+        "F010",
+        "F015",
+        "F017",
+        "F022"
+      ],
+      "template_id": "",
+      "category": "",
+      "checklist": []
+    },
+    {
+      "id": "S05",
+      "title": "Pin container base images",
+      "detail": "Give every base and service image an explicit version tag and, for reproducible builds, a digest (image:tag@sha256:…); let a dependency-update tool propose new pins.",
+      "based_on": [
+        "F027",
+        "F029"
+      ],
+      "template_id": "",
+      "category": "",
+      "checklist": []
+    },
+    {
+      "id": "S06",
+      "title": "Pin CI actions to commit SHAs",
+      "detail": "Reference third-party actions by full commit SHA (keep the tag in a comment) and let Dependabot or Renovate update the pins.",
+      "based_on": [
+        "F031"
+      ],
+      "template_id": "",
+      "category": "",
+      "checklist": []
+    },
+    {
+      "id": "S07",
+      "title": "Declare least-privilege workflow permissions",
+      "detail": "Add a top-level 'permissions:' block (for example 'contents: read') to each workflow and grant write scopes only to the jobs that need them.",
+      "based_on": [
+        "F032"
+      ],
+      "template_id": "",
+      "category": "",
+      "checklist": []
+    },
+    {
+      "id": "S08",
+      "title": "Add a security policy",
+      "detail": "Add SECURITY.md describing supported versions and how to report a vulnerability privately.",
+      "based_on": [
+        "F034"
+      ],
+      "template_id": "",
+      "category": "",
+      "checklist": []
+    },
+    {
+      "id": "S09",
+      "title": "Add contributor and maintenance files",
+      "detail": "Add the missing files listed in the finding (for example .gitignore, CONTRIBUTING, a changelog, CODEOWNERS, and Dependabot or Renovate configuration) as they fit the project.",
+      "based_on": [
+        "F034"
       ],
       "template_id": "",
       "category": "",

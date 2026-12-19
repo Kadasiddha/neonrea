@@ -2,7 +2,7 @@
   "schema_version": "neonrea.report/0.1",
   "tool": {
     "name": "neonrea",
-    "version": "0.1.0"
+    "version": "0.2.0.dev0"
   },
   "generated_at": "2026-12-19T12:00:00+00:00",
   "observed_at": "2026-12-19T12:00:00+00:00",

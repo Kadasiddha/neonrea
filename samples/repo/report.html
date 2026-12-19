@@ -40,7 +40,7 @@ a { color: inherit; }
 <body>
 <h1>NeonREA analysis report: sample_repo</h1>
 <dl class="meta">
-<dt>Tool</dt><dd>neonrea 0.1.0</dd>
+<dt>Tool</dt><dd>neonrea 0.2.0.dev0</dd>
 <dt>Schema</dt><dd><code>neonrea.report/0.1</code></dd>
 <dt>Generated</dt><dd>2026-12-19T12:00:00+00:00</dd>
 <dt>Observed</dt><dd>2026-12-19T12:00:00+00:00</dd>
@@ -67,32 +67,54 @@ a { color: inherit; }
 <li>Repository audit: files were listed without following symbolic links; secret-like files were recorded by name only and never opened.</li>
 <li>Only dependency names and version specifiers were taken from manifests; URLs were reduced to host and path with credentials removed.</li>
 </ul>
-<h2>Findings (18)</h2>
+<h2>Findings (38)</h2>
 <table>
 <thead><tr><th>ID</th><th>Category</th><th>Confidence</th><th>Claim</th><th>Basis</th><th>Evidence</th></tr></thead>
 <tbody>
-<tr id="f-F001"><td>F001</td><td>architecture</td><td class="observed">observed</td><td>10 file(s) were listed across 4 top-level director(ies); most common extensions: .js (2), (none) (1), .json (1), .jsx (1), .md (1).</td><td><span class="muted">-</span></td><td><a href="#ev-E0004">E0004</a></td></tr>
-<tr id="f-F002"><td>F002</td><td>quality</td><td class="observed">observed</td><td>Test directories are present: tests.</td><td><span class="muted">-</span></td><td><a href="#ev-E0004">E0004</a></td></tr>
-<tr id="f-F003"><td>F003</td><td>quality</td><td class="observed">observed</td><td>CI workflows present: .github/workflows/ci.yml.</td><td><span class="muted">-</span></td><td><a href="#ev-E0004">E0004</a></td></tr>
-<tr id="f-F004"><td>F004</td><td>licensing</td><td class="observed">observed</td><td>License file LICENSE declares MIT.</td><td><span class="muted">-</span></td><td><a href="#ev-E0004">E0004</a></td></tr>
-<tr id="f-F005"><td>F005</td><td>quality</td><td class="observed">observed</td><td>A README is present: README.md.</td><td><span class="muted">-</span></td><td><a href="#ev-E0004">E0004</a></td></tr>
-<tr id="f-F006"><td>F006</td><td>dependencies</td><td class="observed">observed</td><td>package.json declares 2 dev, 4 runtime dependenc(ies); specifiers: 1 exact, 3 range, 2 unbounded.</td><td><span class="muted">-</span></td><td><a href="#ev-E0001">E0001</a></td></tr>
-<tr id="f-F007"><td>F007</td><td>dependencies</td><td class="observed">observed</td><td>2 dependenc(ies) in package.json are unpinned with no version bound: tiny-plot-helper (*), eslint (latest).</td><td><span class="muted">-</span></td><td><a href="#ev-E0001">E0001</a></td></tr>
-<tr id="f-F008"><td>F008</td><td>dependencies</td><td class="observed">observed</td><td>No npm lockfile was found for package.json, so resolved versions are not recorded in the repository.</td><td><span class="muted">-</span></td><td><a href="#ev-E0004">E0004</a>, <a href="#ev-E0001">E0001</a></td></tr>
-<tr id="f-F009"><td>F009</td><td>architecture</td><td class="observed">observed</td><td>package.json defines script(s): build, dev, test.</td><td><span class="muted">-</span></td><td><a href="#ev-E0001">E0001</a></td></tr>
-<tr id="f-F010"><td>F010</td><td>architecture</td><td class="observed">observed</td><td>package.json declares runtime requirement(s): node &gt;=20.</td><td><span class="muted">-</span></td><td><a href="#ev-E0001">E0001</a></td></tr>
-<tr id="f-F011"><td>F011</td><td>dependencies</td><td class="observed">observed</td><td>pyproject.toml declares 1 optional:dev, 3 runtime dependenc(ies); specifiers: 1 exact, 2 range, 1 unbounded.</td><td><span class="muted">-</span></td><td><a href="#ev-E0002">E0002</a></td></tr>
-<tr id="f-F012"><td>F012</td><td>dependencies</td><td class="observed">observed</td><td>1 dependenc(ies) in pyproject.toml are unpinned with no version bound: click ((none)).</td><td><span class="muted">-</span></td><td><a href="#ev-E0002">E0002</a></td></tr>
-<tr id="f-F013"><td>F013</td><td>dependencies</td><td class="observed">observed</td><td>No python lockfile was found for pyproject.toml, so resolved versions are not recorded in the repository.</td><td><span class="muted">-</span></td><td><a href="#ev-E0004">E0004</a>, <a href="#ev-E0002">E0002</a></td></tr>
-<tr id="f-F014"><td>F014</td><td>architecture</td><td class="observed">observed</td><td>pyproject.toml declares runtime requirement(s): Python &gt;=3.11.</td><td><span class="muted">-</span></td><td><a href="#ev-E0002">E0002</a></td></tr>
-<tr id="f-F015"><td>F015</td><td>architecture</td><td class="observed">observed</td><td>pyproject.toml declares build backend hatchling.build.</td><td><span class="muted">-</span></td><td><a href="#ev-E0002">E0002</a></td></tr>
-<tr id="f-F016"><td>F016</td><td>dependencies</td><td class="observed">observed</td><td>requirements.txt declares 3 runtime dependenc(ies); specifiers: 1 exact, 1 range, 1 url.</td><td><span class="muted">-</span></td><td><a href="#ev-E0003">E0003</a></td></tr>
-<tr id="f-F017"><td>F017</td><td>security</td><td class="observed">observed</td><td>2 URL(s) in requirements.txt embed credentials (garden-shared, --extra-index-url); the credentials were removed before storage.</td><td><span class="muted">-</span></td><td><a href="#ev-E0003">E0003</a></td></tr>
-<tr id="f-F018"><td>F018</td><td>architecture</td><td class="inferred">inferred</td><td>The repository is likely a React application or library.</td><td>&#x27;react&#x27; is a runtime dependency in package.json</td><td><a href="#ev-E0001">E0001</a></td></tr>
+<tr id="f-F001"><td>F001</td><td>architecture</td><td class="observed">observed</td><td>16 file(s) were listed across 4 top-level director(ies); most common extensions: (none) (5), .js (2), .yml (2), .json (1), .jsx (1).</td><td><span class="muted">-</span></td><td><a href="#ev-E0010">E0010</a></td></tr>
+<tr id="f-F002"><td>F002</td><td>quality</td><td class="observed">observed</td><td>Test directories are present: tests.</td><td><span class="muted">-</span></td><td><a href="#ev-E0010">E0010</a></td></tr>
+<tr id="f-F003"><td>F003</td><td>quality</td><td class="observed">observed</td><td>CI workflows present: .github/workflows/ci.yml.</td><td><span class="muted">-</span></td><td><a href="#ev-E0010">E0010</a></td></tr>
+<tr id="f-F004"><td>F004</td><td>licensing</td><td class="observed">observed</td><td>License file LICENSE declares MIT.</td><td><span class="muted">-</span></td><td><a href="#ev-E0010">E0010</a></td></tr>
+<tr id="f-F005"><td>F005</td><td>quality</td><td class="observed">observed</td><td>A README is present: README.md.</td><td><span class="muted">-</span></td><td><a href="#ev-E0010">E0010</a></td></tr>
+<tr id="f-F006"><td>F006</td><td>dependencies</td><td class="observed">observed</td><td>Gemfile declares 2 runtime, 1 test dependenc(ies); specifiers: 1 exact, 1 range, 1 unbounded.</td><td><span class="muted">-</span></td><td><a href="#ev-E0002">E0002</a></td></tr>
+<tr id="f-F007"><td>F007</td><td>dependencies</td><td class="observed">observed</td><td>1 dependenc(ies) in Gemfile are unpinned with no version bound: puma ((none)).</td><td><span class="muted">-</span></td><td><a href="#ev-E0002">E0002</a></td></tr>
+<tr id="f-F008"><td>F008</td><td>dependencies</td><td class="observed">observed</td><td>No ruby lockfile was found for Gemfile, so resolved versions are not recorded in the repository.</td><td><span class="muted">-</span></td><td><a href="#ev-E0010">E0010</a>, <a href="#ev-E0002">E0002</a></td></tr>
+<tr id="f-F009"><td>F009</td><td>architecture</td><td class="observed">observed</td><td>Gemfile declares runtime requirement(s): Ruby 3.3.0.</td><td><span class="muted">-</span></td><td><a href="#ev-E0002">E0002</a></td></tr>
+<tr id="f-F010"><td>F010</td><td>dependencies</td><td class="observed">observed</td><td>package.json declares 2 dev, 4 runtime dependenc(ies); specifiers: 1 exact, 3 range, 2 unbounded.</td><td><span class="muted">-</span></td><td><a href="#ev-E0005">E0005</a></td></tr>
+<tr id="f-F011"><td>F011</td><td>dependencies</td><td class="observed">observed</td><td>2 dependenc(ies) in package.json are unpinned with no version bound: tiny-plot-helper (*), eslint (latest).</td><td><span class="muted">-</span></td><td><a href="#ev-E0005">E0005</a></td></tr>
+<tr id="f-F012"><td>F012</td><td>dependencies</td><td class="observed">observed</td><td>No npm lockfile was found for package.json, so resolved versions are not recorded in the repository.</td><td><span class="muted">-</span></td><td><a href="#ev-E0010">E0010</a>, <a href="#ev-E0005">E0005</a></td></tr>
+<tr id="f-F013"><td>F013</td><td>architecture</td><td class="observed">observed</td><td>package.json defines script(s): build, dev, test.</td><td><span class="muted">-</span></td><td><a href="#ev-E0005">E0005</a></td></tr>
+<tr id="f-F014"><td>F014</td><td>architecture</td><td class="observed">observed</td><td>package.json declares runtime requirement(s): node &gt;=20.</td><td><span class="muted">-</span></td><td><a href="#ev-E0005">E0005</a></td></tr>
+<tr id="f-F015"><td>F015</td><td>dependencies</td><td class="observed">observed</td><td>pom.xml declares 2 runtime, 1 test dependenc(ies); specifiers: 2 exact, 1 other.</td><td><span class="muted">-</span></td><td><a href="#ev-E0006">E0006</a></td></tr>
+<tr id="f-F016"><td>F016</td><td>architecture</td><td class="observed">observed</td><td>pom.xml declares runtime requirement(s): Java 21.</td><td><span class="muted">-</span></td><td><a href="#ev-E0006">E0006</a></td></tr>
+<tr id="f-F017"><td>F017</td><td>dependencies</td><td class="observed">observed</td><td>pyproject.toml declares 1 optional:dev, 3 runtime dependenc(ies); specifiers: 1 exact, 2 range, 1 unbounded.</td><td><span class="muted">-</span></td><td><a href="#ev-E0007">E0007</a></td></tr>
+<tr id="f-F018"><td>F018</td><td>dependencies</td><td class="observed">observed</td><td>1 dependenc(ies) in pyproject.toml are unpinned with no version bound: click ((none)).</td><td><span class="muted">-</span></td><td><a href="#ev-E0007">E0007</a></td></tr>
+<tr id="f-F019"><td>F019</td><td>dependencies</td><td class="observed">observed</td><td>No python lockfile was found for pyproject.toml, so resolved versions are not recorded in the repository.</td><td><span class="muted">-</span></td><td><a href="#ev-E0010">E0010</a>, <a href="#ev-E0007">E0007</a></td></tr>
+<tr id="f-F020"><td>F020</td><td>architecture</td><td class="observed">observed</td><td>pyproject.toml declares runtime requirement(s): Python &gt;=3.11.</td><td><span class="muted">-</span></td><td><a href="#ev-E0007">E0007</a></td></tr>
+<tr id="f-F021"><td>F021</td><td>architecture</td><td class="observed">observed</td><td>pyproject.toml declares build backend hatchling.build.</td><td><span class="muted">-</span></td><td><a href="#ev-E0007">E0007</a></td></tr>
+<tr id="f-F022"><td>F022</td><td>dependencies</td><td class="observed">observed</td><td>requirements.txt declares 3 runtime dependenc(ies); specifiers: 1 exact, 1 range, 1 url.</td><td><span class="muted">-</span></td><td><a href="#ev-E0008">E0008</a></td></tr>
+<tr id="f-F023"><td>F023</td><td>security</td><td class="observed">observed</td><td>2 URL(s) in requirements.txt embed credentials (garden-shared, --extra-index-url); the credentials were removed before storage.</td><td><span class="muted">-</span></td><td><a href="#ev-E0008">E0008</a></td></tr>
+<tr id="f-F024"><td>F024</td><td>architecture</td><td class="inferred">inferred</td><td>The repository is likely a React application or library.</td><td>&#x27;react&#x27; is a runtime dependency in package.json</td><td><a href="#ev-E0005">E0005</a></td></tr>
+<tr id="f-F025"><td>F025</td><td>architecture</td><td class="inferred">inferred</td><td>The repository is likely a Sinatra web application (Ruby).</td><td>&#x27;sinatra&#x27; is a runtime dependency in Gemfile</td><td><a href="#ev-E0002">E0002</a></td></tr>
+<tr id="f-F026"><td>F026</td><td>architecture</td><td class="observed">observed</td><td>Dockerfile has 2 build stage(s) from: node:latest (unpinned), python:3.12-slim (version tag); the final stage switches to a non-root USER; it exposes port(s) 8000.</td><td><span class="muted">-</span></td><td><a href="#ev-E0001">E0001</a></td></tr>
+<tr id="f-F027"><td>F027</td><td>security</td><td class="observed">observed</td><td>Dockerfile builds from base image(s) without a version tag or digest: node:latest. &#x27;:latest&#x27; and untagged references can resolve to different images between builds.</td><td><span class="muted">-</span></td><td><a href="#ev-E0001">E0001</a></td></tr>
+<tr id="f-F028"><td>F028</td><td>architecture</td><td class="observed">observed</td><td>docker-compose.yml defines 2 service(s): app (lantern/garden-app:0.3.0, version tag), cache (redis, unpinned).</td><td><span class="muted">-</span></td><td><a href="#ev-E0004">E0004</a></td></tr>
+<tr id="f-F029"><td>F029</td><td>security</td><td class="observed">observed</td><td>docker-compose.yml runs service image(s) without a version tag or digest: cache: redis.</td><td><span class="muted">-</span></td><td><a href="#ev-E0004">E0004</a></td></tr>
+<tr id="f-F030"><td>F030</td><td>security</td><td class="observed">observed</td><td>.github/workflows/ci.yml references 2 action(s) or reusable workflow(s): 1 pinned to a tag or branch, 1 pinned to a full commit SHA.</td><td><span class="muted">-</span></td><td><a href="#ev-E0009">E0009</a></td></tr>
+<tr id="f-F031"><td>F031</td><td>security</td><td class="observed">observed</td><td>1 action reference(s) in .github/workflows/ci.yml are not pinned to a full commit SHA or image digest: actions/setup-python@v5. Tags and branches can be moved to different code.</td><td><span class="muted">-</span></td><td><a href="#ev-E0009">E0009</a></td></tr>
+<tr id="f-F032"><td>F032</td><td>security</td><td class="observed">observed</td><td>.github/workflows/ci.yml has no top-level permissions block, so jobs without their own block receive the repository&#x27;s default GITHUB_TOKEN permissions.</td><td><span class="muted">-</span></td><td><a href="#ev-E0009">E0009</a></td></tr>
+<tr id="f-F033"><td>F033</td><td>quality</td><td class="observed">observed</td><td>Project hygiene files present: .editorconfig (.editorconfig).</td><td><span class="muted">-</span></td><td><a href="#ev-E0010">E0010</a></td></tr>
+<tr id="f-F034"><td>F034</td><td>quality</td><td class="observed">observed</td><td>Not found: .gitignore, security policy (SECURITY.md), contributing guide, changelog, CODEOWNERS, automated dependency updates (Dependabot or Renovate).</td><td><span class="muted">-</span></td><td><a href="#ev-E0010">E0010</a></td></tr>
+<tr id="f-F035"><td>F035</td><td>quality</td><td class="observed">observed</td><td>Lint, format and type-check tooling is configured or declared: ESLint: dev dependency in package.json.</td><td><span class="muted">-</span></td><td><a href="#ev-E0005">E0005</a>, <a href="#ev-E0010">E0010</a></td></tr>
+<tr id="f-F036"><td>F036</td><td>quality</td><td class="inferred">inferred</td><td>Tests are probably run with: JUnit 5, RSpec, pytest, the &#x27;npm test&#x27; script.</td><td>JUnit 5: &#x27;org.junit.jupiter:junit-jupiter&#x27; is declared in pom.xml; RSpec: &#x27;rspec&#x27; is declared in Gemfile; pytest: &#x27;pytest&#x27; is declared in pyproject.toml; the &#x27;npm test&#x27; script: script &#x27;test&#x27; in package.json</td><td><a href="#ev-E0002">E0002</a>, <a href="#ev-E0005">E0005</a>, <a href="#ev-E0006">E0006</a>, <a href="#ev-E0007">E0007</a></td></tr>
+<tr id="f-F037"><td>F037</td><td>architecture</td><td class="observed">observed</td><td>Makefile defines target(s): build, test.</td><td><span class="muted">-</span></td><td><a href="#ev-E0003">E0003</a></td></tr>
+<tr id="f-F038"><td>F038</td><td>architecture</td><td class="observed">observed</td><td>Files by language (by extension): JavaScript (3), Python (1).</td><td><span class="muted">-</span></td><td><a href="#ev-E0010">E0010</a></td></tr>
 </tbody>
 </table>
 <h2>Unknowns</h2>
 <ul>
+<li><strong>container image contents</strong>: Base images were not pulled or scanned; their packages, vulnerabilities and default user are unknown.</li>
+<li><strong>CI workflow behaviour</strong>: Workflows were read for action references, permissions and triggers only; their steps, secrets use and results were not examined.</li>
 <li><strong>runtime behaviour</strong>: Nothing was executed, built or installed; behaviour, performance and network use are not observable statically.</li>
 <li><strong>transitive dependencies and their licenses</strong>: Only direct dependencies declared in manifests were read; dependency trees and their licenses were not resolved (no network access).</li>
 <li><strong>vulnerabilities</strong>: No advisory database was consulted; dependency versions were not checked for known vulnerabilities.</li>
@@ -101,23 +123,34 @@ a { color: inherit; }
 </ul>
 <h2>Independent implementation suggestions</h2>
 <ul>
-<li><strong>S01 Bound dependency versions</strong> (<a href="#f-F007">F007</a>, <a href="#f-F012">F012</a>): Replace &#x27;*&#x27;, &#x27;latest&#x27; and unconstrained entries with explicit version ranges or exact pins so installs are reproducible.</li>
-<li><strong>S02 Commit a lockfile</strong> (<a href="#f-F008">F008</a>, <a href="#f-F013">F013</a>): Generate and commit the ecosystem&#x27;s lockfile so builds resolve the same versions and can be audited.</li>
-<li><strong>S03 Remove credentials from dependency URLs</strong> (<a href="#f-F017">F017</a>): Rotate any token that appeared in a manifest, then use a credential helper, environment variable or package-registry auth instead of embedding it in URLs.</li>
-<li><strong>S04 Review dependency licenses and advisories</strong> (<a href="#f-F006">F006</a>, <a href="#f-F011">F011</a>, <a href="#f-F016">F016</a>): Resolve the full dependency tree with the ecosystem&#x27;s tools, record each license, and run an advisory scan; this report covers direct declarations only.</li>
+<li><strong>S01 Bound dependency versions</strong> (<a href="#f-F007">F007</a>, <a href="#f-F011">F011</a>, <a href="#f-F018">F018</a>): Replace &#x27;*&#x27;, &#x27;latest&#x27; and unconstrained entries with explicit version ranges or exact pins so installs are reproducible.</li>
+<li><strong>S02 Commit a lockfile</strong> (<a href="#f-F008">F008</a>, <a href="#f-F012">F012</a>, <a href="#f-F019">F019</a>): Generate and commit the ecosystem&#x27;s lockfile so builds resolve the same versions and can be audited.</li>
+<li><strong>S03 Remove credentials from dependency URLs</strong> (<a href="#f-F023">F023</a>): Rotate any token that appeared in a manifest, then use a credential helper, environment variable or package-registry auth instead of embedding it in URLs.</li>
+<li><strong>S04 Review dependency licenses and advisories</strong> (<a href="#f-F006">F006</a>, <a href="#f-F010">F010</a>, <a href="#f-F015">F015</a>, <a href="#f-F017">F017</a>, <a href="#f-F022">F022</a>): Resolve the full dependency tree with the ecosystem&#x27;s tools, record each license, and run an advisory scan; this report covers direct declarations only.</li>
+<li><strong>S05 Pin container base images</strong> (<a href="#f-F027">F027</a>, <a href="#f-F029">F029</a>): Give every base and service image an explicit version tag and, for reproducible builds, a digest (image:tag@sha256:…); let a dependency-update tool propose new pins.</li>
+<li><strong>S06 Pin CI actions to commit SHAs</strong> (<a href="#f-F031">F031</a>): Reference third-party actions by full commit SHA (keep the tag in a comment) and let Dependabot or Renovate update the pins.</li>
+<li><strong>S07 Declare least-privilege workflow permissions</strong> (<a href="#f-F032">F032</a>): Add a top-level &#x27;permissions:&#x27; block (for example &#x27;contents: read&#x27;) to each workflow and grant write scopes only to the jobs that need them.</li>
+<li><strong>S08 Add a security policy</strong> (<a href="#f-F034">F034</a>): Add SECURITY.md describing supported versions and how to report a vulnerability privately.</li>
+<li><strong>S09 Add contributor and maintenance files</strong> (<a href="#f-F034">F034</a>): Add the missing files listed in the finding (for example .gitignore, CONTRIBUTING, a changelog, CODEOWNERS, and Dependabot or Renovate configuration) as they fit the project.</li>
 </ul>
 <h2>Denied targets</h2>
 <ul>
 <li>None.</li>
 </ul>
-<h2>Evidence (4)</h2>
+<h2>Evidence (10)</h2>
 <table>
 <thead><tr><th>ID</th><th>Target</th><th>Type</th><th>Summary</th><th>Confidence</th><th>Limitations</th></tr></thead>
 <tbody>
-<tr id="ev-E0001"><td>E0001</td><td><code>package.json</code></td><td>repo_manifest</td><td>package.json manifest package.json: 6 dependency entries</td><td>observed</td><td>Only dependency names, version specifiers and selected metadata were recorded.</td></tr>
-<tr id="ev-E0002"><td>E0002</td><td><code>pyproject.toml</code></td><td>repo_manifest</td><td>pyproject.toml manifest pyproject.toml: 4 dependency entries</td><td>observed</td><td>Only dependency names, version specifiers and selected metadata were recorded.</td></tr>
-<tr id="ev-E0003"><td>E0003</td><td><code>requirements.txt</code></td><td>repo_manifest</td><td>requirements.txt manifest requirements.txt: 3 dependency entries</td><td>observed</td><td>Only dependency names, version specifiers and selected metadata were recorded.</td></tr>
-<tr id="ev-E0004"><td>E0004</td><td><code>.</code></td><td>repo_structure</td><td>Repository tree: 10 files in 4 top-level directories; 1 CI config(s), 1 license file(s), 0 lockfile(s), 0 secret-like file(s) not read</td><td>observed</td><td>Static listing only; no code was executed, built or installed.<br>Only names, sizes and SHA-256 hashes of notable files were recorded; source contents were not copied.<br>Folders named .git, .tox, .venv, __pycache__, build, dist, node_modules, venv were skipped and symbolic links were not followed.<br>License ids are a heuristic match on the first 2 KB of each license file.</td></tr>
+<tr id="ev-E0001"><td>E0001</td><td><code>Dockerfile</code></td><td>repo_manifest</td><td>Dockerfile Dockerfile: 2 stage(s), 1 exposed port(s)</td><td>observed</td><td>Only base image references, exposed ports and whether a USER is set were recorded; ENV, ARG, RUN and COPY values were not.</td></tr>
+<tr id="ev-E0002"><td>E0002</td><td><code>Gemfile</code></td><td>repo_manifest</td><td>Gemfile manifest Gemfile: 3 dependency entries</td><td>observed</td><td>Only dependency names, version specifiers and selected metadata were recorded.</td></tr>
+<tr id="ev-E0003"><td>E0003</td><td><code>Makefile</code></td><td>repo_manifest</td><td>Makefile Makefile: 2 target name(s)</td><td>observed</td><td>Only target or recipe names were recorded; their commands were not read or run.</td></tr>
+<tr id="ev-E0004"><td>E0004</td><td><code>docker-compose.yml</code></td><td>repo_manifest</td><td>Compose file docker-compose.yml: 2 service(s)</td><td>observed</td><td>Only service names, image references and build/privileged flags were recorded; environment values, secrets, volumes and commands were not.</td></tr>
+<tr id="ev-E0005"><td>E0005</td><td><code>package.json</code></td><td>repo_manifest</td><td>package.json manifest package.json: 6 dependency entries</td><td>observed</td><td>Only dependency names, version specifiers and selected metadata were recorded.</td></tr>
+<tr id="ev-E0006"><td>E0006</td><td><code>pom.xml</code></td><td>repo_manifest</td><td>pom.xml manifest pom.xml: 3 dependency entries</td><td>observed</td><td>Only dependency names, version specifiers and selected metadata were recorded.</td></tr>
+<tr id="ev-E0007"><td>E0007</td><td><code>pyproject.toml</code></td><td>repo_manifest</td><td>pyproject.toml manifest pyproject.toml: 4 dependency entries</td><td>observed</td><td>Only dependency names, version specifiers and selected metadata were recorded.</td></tr>
+<tr id="ev-E0008"><td>E0008</td><td><code>requirements.txt</code></td><td>repo_manifest</td><td>requirements.txt manifest requirements.txt: 3 dependency entries</td><td>observed</td><td>Only dependency names, version specifiers and selected metadata were recorded.</td></tr>
+<tr id="ev-E0009"><td>E0009</td><td><code>.github/workflows/ci.yml</code></td><td>repo_manifest</td><td>Workflow .github/workflows/ci.yml: 2 action reference(s)</td><td>observed</td><td>Only action references, permissions blocks and triggers were recorded; run steps and secrets were not.</td></tr>
+<tr id="ev-E0010"><td>E0010</td><td><code>.</code></td><td>repo_structure</td><td>Repository tree: 16 files in 4 top-level directories; 1 CI config(s), 1 license file(s), 0 lockfile(s), 0 secret-like file(s) not read</td><td>observed</td><td>Static listing only; no code was executed, built or installed.<br>Only names, sizes and SHA-256 hashes of notable files were recorded; source contents were not copied.<br>Folders named .git, .tox, .venv, __pycache__, build, dist, node_modules, venv were skipped and symbolic links were not followed.<br>License ids are a heuristic match on the first 2 KB of each license file.<br>Hygiene and tooling files were detected by conventional names and locations only.</td></tr>
 </tbody>
 </table>
 </body>
