@@ -68,7 +68,7 @@
         "status": 200,
         "headers": {
           "server": "NeonREA-demo-server",
-          "date": "Sat, 19 Dec 2026 06:32:48 GMT",
+          "date": "Sat, 19 Dec 2026 14:14:34 GMT",
           "content-type": "text/plain",
           "content-length": "33",
           "last-modified": "Sat, 19 Dec 2026 06:32:47 GMT",
@@ -86,7 +86,7 @@
         "body_bytes": 33,
         "body_sha256": "347d720d3e455a6f3fc9ef5e94932cdd2c97150cb8aba7541e56a046f7967799",
         "truncated": false,
-        "elapsed_ms": 12.4,
+        "elapsed_ms": 24.0,
         "error": null,
         "robots_mode": "parsed"
       },
@@ -119,7 +119,7 @@
         "status": 200,
         "headers": {
           "server": "NeonREA-demo-server",
-          "date": "Sat, 19 Dec 2026 06:32:48 GMT",
+          "date": "Sat, 19 Dec 2026 14:14:34 GMT",
           "content-type": "text/html",
           "content-length": "437",
           "last-modified": "Sat, 19 Dec 2026 06:32:47 GMT",
@@ -137,7 +137,7 @@
         "body_bytes": 437,
         "body_sha256": "3a83a66c68711958bb0cb4ce429cacead5b35c489ba8db671e46253470696bfb",
         "truncated": false,
-        "elapsed_ms": 3.7,
+        "elapsed_ms": 3.1,
         "error": null
       },
       "confidence": "observed",
@@ -399,6 +399,14 @@
       "detail": "Plan routes from your product's own goals. The observed site has 1 page(s), which only indicates scale; do not reuse its page names, copy or layout.",
       "based_on": [
         "F002"
+      ],
+      "template_id": "ia.own-routes",
+      "category": "architecture",
+      "checklist": [
+        "List the tasks your users need to complete before naming any page.",
+        "Draft a route map from those tasks and review it with real users or stakeholders.",
+        "Give every route a stable, descriptive URL you are willing to support long term.",
+        "Write your own page titles and labels in your product's voice."
       ]
     },
     {
@@ -407,6 +415,13 @@
       "detail": "Give every page header, nav, main and footer regions so assistive technology can navigate. Write your own markup and styles.",
       "based_on": [
         "F003"
+      ],
+      "template_id": "ui.semantic-landmarks",
+      "category": "accessibility",
+      "checklist": [
+        "Create one shared page shell with header, nav, main and footer regions.",
+        "Ensure each page has exactly one main region and a skip link to it.",
+        "Add a test that fails when a page renders without its main landmark."
       ]
     },
     {
@@ -415,6 +430,14 @@
       "detail": "Pick dependencies for your own needs, pin their versions, and record each license; self-host where privacy matters. Do not copy the observed bundles.",
       "based_on": [
         "F004"
+      ],
+      "template_id": "deps.licensed-pinned",
+      "category": "dependencies",
+      "checklist": [
+        "Write down the need each dependency meets before adding it.",
+        "Pin exact versions with a lockfile and review updates deliberately.",
+        "Record each dependency's license and keep a third-party notices file.",
+        "Self-host fonts and scripts where third-party requests would leak user data."
       ]
     },
     {
@@ -425,6 +448,14 @@
         "F006",
         "F007",
         "F008"
+      ],
+      "template_id": "sec.headers-policy",
+      "category": "security",
+      "checklist": [
+        "Start from a restrictive Content-Security-Policy and relax it only with a recorded reason.",
+        "Serve everything over HTTPS and enable HSTS once that is stable.",
+        "Set framing, referrer and content-type-sniffing policies explicitly.",
+        "Mark session cookies Secure, HttpOnly and SameSite, and add a test that checks the headers."
       ]
     },
     {
@@ -434,6 +465,46 @@
       "based_on": [
         "F005",
         "F009"
+      ],
+      "template_id": "arch.fit-requirements",
+      "category": "architecture",
+      "checklist": [
+        "List your content types, how often each changes and who edits it.",
+        "Compare server-rendered, static and client-rendered options against that list.",
+        "Record the decision and its trade-offs in an architecture decision record."
+      ]
+    },
+    {
+      "id": "S06",
+      "title": "Test and observe your own routes",
+      "detail": "Treat each of your planned routes as something to verify and monitor. The 1 observed page(s) only indicate scale; build your test list from your own route map.",
+      "based_on": [
+        "F002",
+        "F005",
+        "F009"
+      ],
+      "template_id": "ops.route-tests-observability",
+      "category": "operations",
+      "checklist": [
+        "Add a smoke test that loads every route you define and checks its status.",
+        "Add a link checker to CI so broken internal links fail the build.",
+        "Log requests with a request id and without personal data.",
+        "Track error rates and response times per route and alert on regressions."
+      ]
+    },
+    {
+      "id": "S07",
+      "title": "Set a performance budget for your own assets",
+      "detail": "Decide size and request limits for your own pages before choosing libraries, and enforce them automatically.",
+      "based_on": [
+        "F004"
+      ],
+      "template_id": "ops.performance-budget",
+      "category": "operations",
+      "checklist": [
+        "Set a byte and request budget per page type.",
+        "Measure bundle sizes in CI and fail when a budget is exceeded.",
+        "Load non-critical scripts lazily and compress text assets."
       ]
     }
   ]

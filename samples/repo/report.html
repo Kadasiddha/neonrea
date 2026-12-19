@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeonREA report: sample_repo</title>
+<style>
+:root { color-scheme: light dark; --fg: #1b1f24; --bg: #ffffff; --muted: #57606a; --line: #d0d7de;
+  --head: #f6f8fa; --obs: #1a7f37; --inf: #9a6700; }
+@media (prefers-color-scheme: dark) {
+  :root { --fg: #e6edf3; --bg: #0d1117; --muted: #9198a1; --line: #30363d; --head: #161b22;
+    --obs: #3fb950; --inf: #d29922; }
+}
+body { font: 15px/1.5 system-ui, sans-serif; color: var(--fg); background: var(--bg);
+  max-width: 72rem; margin: 2rem auto; padding: 0 1rem; }
+h1 { font-size: 1.6rem; margin-bottom: .25rem; }
+h2 { font-size: 1.2rem; border-bottom: 1px solid var(--line); padding-bottom: .2rem; margin-top: 2rem; }
+dl.meta { display: grid; grid-template-columns: max-content 1fr; gap: .15rem 1rem; }
+dl.meta dt { color: var(--muted); }
+dl.meta dd { margin: 0; overflow-wrap: anywhere; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { border: 1px solid var(--line); padding: .35rem .5rem; text-align: left; vertical-align: top;
+  overflow-wrap: anywhere; }
+th { background: var(--head); }
+code { font: .88em ui-monospace, monospace; }
+a { color: inherit; }
+.observed { color: var(--obs); font-weight: 600; }
+.inferred { color: var(--inf); font-weight: 600; }
+.muted { color: var(--muted); }
+:target { outline: 2px solid var(--inf); }
+@media print {
+  body { margin: 0; max-width: none; font-size: 11pt; }
+  tr, li { break-inside: avoid; }
+  a { text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<h1>NeonREA analysis report: sample_repo</h1>
+<dl class="meta">
+<dt>Tool</dt><dd>neonrea 0.1.0</dd>
+<dt>Schema</dt><dd><code>neonrea.report/0.1</code></dd>
+<dt>Generated</dt><dd>2026-12-19T12:00:00+00:00</dd>
+<dt>Observed</dt><dd>2026-12-19T12:00:00+00:00</dd>
+</dl>
+<h2>Scope</h2>
+<dl class="meta">
+<dt>Authorization</dt><dd>auth-repo-001</dd>
+<dt>Owner</dt><dd>NeonREA maintainers (fixture is original and owned by this repository)</dd>
+<dt>Statement</dt><dd>The repository owner authorizes read-only static audit of the bundled sample repository for testing.</dd>
+<dt>Target kind</dt><dd>local_repo</dd>
+<dt>Root</dt><dd>sample_repo</dd>
+<dt>Granted</dt><dd>2026-12-01T00:00:00+00:00</dd>
+<dt>Expires</dt><dd>2027-12-01T00:00:00+00:00</dd>
+<dt>Allowed observations</dt><dd>repo_manifest, repo_structure</dd>
+<dt>Deny rules</dt><dd>private/*</dd>
+</dl>
+<h2>Policy</h2>
+<ul>
+<li>Observations were limited to the authorized scope listed below; denied targets were not read.</li>
+<li>Secret-like and personal data were redacted before storage; form values were never recorded.</li>
+<li>Resource contents (scripts, styles, images) were not copied; only size, hash and timestamps were recorded.</li>
+<li>Suggestions are for an independent implementation. Do not reproduce the observed interface, text, levels or assets.</li>
+<li>No scanning, exploit execution, form submission or model inference was performed.</li>
+<li>Repository audit: files were listed without following symbolic links; secret-like files were recorded by name only and never opened.</li>
+<li>Only dependency names and version specifiers were taken from manifests; URLs were reduced to host and path with credentials removed.</li>
+</ul>
+<h2>Findings (18)</h2>
+<table>
+<thead><tr><th>ID</th><th>Category</th><th>Confidence</th><th>Claim</th><th>Basis</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr id="f-F001"><td>F001</td><td>architecture</td><td class="observed">observed</td><td>10 file(s) were listed across 4 top-level director(ies); most common extensions: .js (2), (none) (1), .json (1), .jsx (1), .md (1).</td><td><span class="muted">-</span></td><td><a href="#ev-E0004">E0004</a></td></tr>
+<tr id="f-F002"><td>F002</td><td>quality</td><td class="observed">observed</td><td>Test directories are present: tests.</td><td><span class="muted">-</span></td><td><a href="#ev-E0004">E0004</a></td></tr>
+<tr id="f-F003"><td>F003</td><td>quality</td><td class="observed">observed</td><td>CI workflows present: .github/workflows/ci.yml.</td><td><span class="muted">-</span></td><td><a href="#ev-E0004">E0004</a></td></tr>
+<tr id="f-F004"><td>F004</td><td>licensing</td><td class="observed">observed</td><td>License file LICENSE declares MIT.</td><td><span class="muted">-</span></td><td><a href="#ev-E0004">E0004</a></td></tr>
+<tr id="f-F005"><td>F005</td><td>quality</td><td class="observed">observed</td><td>A README is present: README.md.</td><td><span class="muted">-</span></td><td><a href="#ev-E0004">E0004</a></td></tr>
+<tr id="f-F006"><td>F006</td><td>dependencies</td><td class="observed">observed</td><td>package.json declares 2 dev, 4 runtime dependenc(ies); specifiers: 1 exact, 3 range, 2 unbounded.</td><td><span class="muted">-</span></td><td><a href="#ev-E0001">E0001</a></td></tr>
+<tr id="f-F007"><td>F007</td><td>dependencies</td><td class="observed">observed</td><td>2 dependenc(ies) in package.json are unpinned with no version bound: tiny-plot-helper (*), eslint (latest).</td><td><span class="muted">-</span></td><td><a href="#ev-E0001">E0001</a></td></tr>
+<tr id="f-F008"><td>F008</td><td>dependencies</td><td class="observed">observed</td><td>No npm lockfile was found for package.json, so resolved versions are not recorded in the repository.</td><td><span class="muted">-</span></td><td><a href="#ev-E0004">E0004</a>, <a href="#ev-E0001">E0001</a></td></tr>
+<tr id="f-F009"><td>F009</td><td>architecture</td><td class="observed">observed</td><td>package.json defines script(s): build, dev, test.</td><td><span class="muted">-</span></td><td><a href="#ev-E0001">E0001</a></td></tr>
+<tr id="f-F010"><td>F010</td><td>architecture</td><td class="observed">observed</td><td>package.json declares runtime requirement(s): node &gt;=20.</td><td><span class="muted">-</span></td><td><a href="#ev-E0001">E0001</a></td></tr>
+<tr id="f-F011"><td>F011</td><td>dependencies</td><td class="observed">observed</td><td>pyproject.toml declares 1 optional:dev, 3 runtime dependenc(ies); specifiers: 1 exact, 2 range, 1 unbounded.</td><td><span class="muted">-</span></td><td><a href="#ev-E0002">E0002</a></td></tr>
+<tr id="f-F012"><td>F012</td><td>dependencies</td><td class="observed">observed</td><td>1 dependenc(ies) in pyproject.toml are unpinned with no version bound: click ((none)).</td><td><span class="muted">-</span></td><td><a href="#ev-E0002">E0002</a></td></tr>
+<tr id="f-F013"><td>F013</td><td>dependencies</td><td class="observed">observed</td><td>No python lockfile was found for pyproject.toml, so resolved versions are not recorded in the repository.</td><td><span class="muted">-</span></td><td><a href="#ev-E0004">E0004</a>, <a href="#ev-E0002">E0002</a></td></tr>
+<tr id="f-F014"><td>F014</td><td>architecture</td><td class="observed">observed</td><td>pyproject.toml declares runtime requirement(s): Python &gt;=3.11.</td><td><span class="muted">-</span></td><td><a href="#ev-E0002">E0002</a></td></tr>
+<tr id="f-F015"><td>F015</td><td>architecture</td><td class="observed">observed</td><td>pyproject.toml declares build backend hatchling.build.</td><td><span class="muted">-</span></td><td><a href="#ev-E0002">E0002</a></td></tr>
+<tr id="f-F016"><td>F016</td><td>dependencies</td><td class="observed">observed</td><td>requirements.txt declares 3 runtime dependenc(ies); specifiers: 1 exact, 1 range, 1 url.</td><td><span class="muted">-</span></td><td><a href="#ev-E0003">E0003</a></td></tr>
+<tr id="f-F017"><td>F017</td><td>security</td><td class="observed">observed</td><td>2 URL(s) in requirements.txt embed credentials (garden-shared, --extra-index-url); the credentials were removed before storage.</td><td><span class="muted">-</span></td><td><a href="#ev-E0003">E0003</a></td></tr>
+<tr id="f-F018"><td>F018</td><td>architecture</td><td class="inferred">inferred</td><td>The repository is likely a React application or library.</td><td>&#x27;react&#x27; is a runtime dependency in package.json</td><td><a href="#ev-E0001">E0001</a></td></tr>
+</tbody>
+</table>
+<h2>Unknowns</h2>
+<ul>
+<li><strong>runtime behaviour</strong>: Nothing was executed, built or installed; behaviour, performance and network use are not observable statically.</li>
+<li><strong>transitive dependencies and their licenses</strong>: Only direct dependencies declared in manifests were read; dependency trees and their licenses were not resolved (no network access).</li>
+<li><strong>vulnerabilities</strong>: No advisory database was consulted; dependency versions were not checked for known vulnerabilities.</li>
+<li><strong>source code quality and test results</strong>: Source files were counted, not read; tests and CI were not run.</li>
+<li><strong>version control history</strong>: Git metadata was skipped, so authorship, history and ignore rules were not examined.</li>
+</ul>
+<h2>Independent implementation suggestions</h2>
+<ul>
+<li><strong>S01 Bound dependency versions</strong> (<a href="#f-F007">F007</a>, <a href="#f-F012">F012</a>): Replace &#x27;*&#x27;, &#x27;latest&#x27; and unconstrained entries with explicit version ranges or exact pins so installs are reproducible.</li>
+<li><strong>S02 Commit a lockfile</strong> (<a href="#f-F008">F008</a>, <a href="#f-F013">F013</a>): Generate and commit the ecosystem&#x27;s lockfile so builds resolve the same versions and can be audited.</li>
+<li><strong>S03 Remove credentials from dependency URLs</strong> (<a href="#f-F017">F017</a>): Rotate any token that appeared in a manifest, then use a credential helper, environment variable or package-registry auth instead of embedding it in URLs.</li>
+<li><strong>S04 Review dependency licenses and advisories</strong> (<a href="#f-F006">F006</a>, <a href="#f-F011">F011</a>, <a href="#f-F016">F016</a>): Resolve the full dependency tree with the ecosystem&#x27;s tools, record each license, and run an advisory scan; this report covers direct declarations only.</li>
+</ul>
+<h2>Denied targets</h2>
+<ul>
+<li>None.</li>
+</ul>
+<h2>Evidence (4)</h2>
+<table>
+<thead><tr><th>ID</th><th>Target</th><th>Type</th><th>Summary</th><th>Confidence</th><th>Limitations</th></tr></thead>
+<tbody>
+<tr id="ev-E0001"><td>E0001</td><td><code>package.json</code></td><td>repo_manifest</td><td>package.json manifest package.json: 6 dependency entries</td><td>observed</td><td>Only dependency names, version specifiers and selected metadata were recorded.</td></tr>
+<tr id="ev-E0002"><td>E0002</td><td><code>pyproject.toml</code></td><td>repo_manifest</td><td>pyproject.toml manifest pyproject.toml: 4 dependency entries</td><td>observed</td><td>Only dependency names, version specifiers and selected metadata were recorded.</td></tr>
+<tr id="ev-E0003"><td>E0003</td><td><code>requirements.txt</code></td><td>repo_manifest</td><td>requirements.txt manifest requirements.txt: 3 dependency entries</td><td>observed</td><td>Only dependency names, version specifiers and selected metadata were recorded.</td></tr>
+<tr id="ev-E0004"><td>E0004</td><td><code>.</code></td><td>repo_structure</td><td>Repository tree: 10 files in 4 top-level directories; 1 CI config(s), 1 license file(s), 0 lockfile(s), 0 secret-like file(s) not read</td><td>observed</td><td>Static listing only; no code was executed, built or installed.<br>Only names, sizes and SHA-256 hashes of notable files were recorded; source contents were not copied.<br>Folders named .git, .tox, .venv, __pycache__, build, dist, node_modules, venv were skipped and symbolic links were not followed.<br>License ids are a heuristic match on the first 2 KB of each license file.</td></tr>
+</tbody>
+</table>
+</body>
+</html>

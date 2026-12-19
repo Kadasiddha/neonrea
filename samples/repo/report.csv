@@ -1,0 +1,19 @@
+id,category,confidence,claim,basis,evidence_ids,evidence_targets
+F001,architecture,observed,"10 file(s) were listed across 4 top-level director(ies); most common extensions: .js (2), (none) (1), .json (1), .jsx (1), .md (1).",,E0004,.
+F002,quality,observed,Test directories are present: tests.,,E0004,.
+F003,quality,observed,CI workflows present: .github/workflows/ci.yml.,,E0004,.
+F004,licensing,observed,License file LICENSE declares MIT.,,E0004,.
+F005,quality,observed,A README is present: README.md.,,E0004,.
+F006,dependencies,observed,"package.json declares 2 dev, 4 runtime dependenc(ies); specifiers: 1 exact, 3 range, 2 unbounded.",,E0001,package.json
+F007,dependencies,observed,"2 dependenc(ies) in package.json are unpinned with no version bound: tiny-plot-helper (*), eslint (latest).",,E0001,package.json
+F008,dependencies,observed,"No npm lockfile was found for package.json, so resolved versions are not recorded in the repository.",,E0004;E0001,.;package.json
+F009,architecture,observed,"package.json defines script(s): build, dev, test.",,E0001,package.json
+F010,architecture,observed,package.json declares runtime requirement(s): node >=20.,,E0001,package.json
+F011,dependencies,observed,"pyproject.toml declares 1 optional:dev, 3 runtime dependenc(ies); specifiers: 1 exact, 2 range, 1 unbounded.",,E0002,pyproject.toml
+F012,dependencies,observed,1 dependenc(ies) in pyproject.toml are unpinned with no version bound: click ((none)).,,E0002,pyproject.toml
+F013,dependencies,observed,"No python lockfile was found for pyproject.toml, so resolved versions are not recorded in the repository.",,E0004;E0002,.;pyproject.toml
+F014,architecture,observed,pyproject.toml declares runtime requirement(s): Python >=3.11.,,E0002,pyproject.toml
+F015,architecture,observed,pyproject.toml declares build backend hatchling.build.,,E0002,pyproject.toml
+F016,dependencies,observed,"requirements.txt declares 3 runtime dependenc(ies); specifiers: 1 exact, 1 range, 1 url.",,E0003,requirements.txt
+F017,security,observed,"2 URL(s) in requirements.txt embed credentials (garden-shared, --extra-index-url); the credentials were removed before storage.",,E0003,requirements.txt
+F018,architecture,inferred,The repository is likely a React application or library.,'react' is a runtime dependency in package.json,E0001,package.json

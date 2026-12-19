@@ -40,12 +40,43 @@
 
 ## Independent implementation suggestions
 
-- **S01 Design your own information architecture** (F002): Plan routes from your product's own goals. The observed site has 1 page(s), which only indicates scale; do not reuse its page names, copy or layout.
-- **S02 Use semantic landmarks consistently** (F003): Give every page header, nav, main and footer regions so assistive technology can navigate. Write your own markup and styles.
-- **S03 Choose and record licensed dependencies** (F004): Pick dependencies for your own needs, pin their versions, and record each license; self-host where privacy matters. Do not copy the observed bundles.
-- **S04 Set security headers deliberately** (F006, F007, F008): Decide your own Content-Security-Policy, HSTS, framing and referrer policies and test them; the observed values are not a baseline to copy.
-- **S05 Plan client-side routing and rendering on purpose** (F009, F010, F011): If you render on the client, give each route a real URL, handle direct loads, and keep a server-rendered or static fallback for content that must be indexable.
-- **S06 Pick an architecture for your requirements** (F005, F012): The inferred rendering model is a data point, not a template. Choose server-rendered, static or client-rendered based on your content and team.
+- **S01 Design your own information architecture** [architecture] (F002): Plan routes from your product's own goals. The observed site has 1 page(s), which only indicates scale; do not reuse its page names, copy or layout.
+  - List the tasks your users need to complete before naming any page.
+  - Draft a route map from those tasks and review it with real users or stakeholders.
+  - Give every route a stable, descriptive URL you are willing to support long term.
+  - Write your own page titles and labels in your product's voice.
+- **S02 Use semantic landmarks consistently** [accessibility] (F003): Give every page header, nav, main and footer regions so assistive technology can navigate. Write your own markup and styles.
+  - Create one shared page shell with header, nav, main and footer regions.
+  - Ensure each page has exactly one main region and a skip link to it.
+  - Add a test that fails when a page renders without its main landmark.
+- **S03 Choose and record licensed dependencies** [dependencies] (F004): Pick dependencies for your own needs, pin their versions, and record each license; self-host where privacy matters. Do not copy the observed bundles.
+  - Write down the need each dependency meets before adding it.
+  - Pin exact versions with a lockfile and review updates deliberately.
+  - Record each dependency's license and keep a third-party notices file.
+  - Self-host fonts and scripts where third-party requests would leak user data.
+- **S04 Set security headers deliberately** [security] (F006, F007, F008): Decide your own Content-Security-Policy, HSTS, framing and referrer policies and test them; the observed values are not a baseline to copy.
+  - Start from a restrictive Content-Security-Policy and relax it only with a recorded reason.
+  - Serve everything over HTTPS and enable HSTS once that is stable.
+  - Set framing, referrer and content-type-sniffing policies explicitly.
+  - Mark session cookies Secure, HttpOnly and SameSite, and add a test that checks the headers.
+- **S05 Plan client-side routing and rendering on purpose** [architecture] (F009, F010, F011): If you render on the client, give each route a real URL, handle direct loads, and keep a server-rendered or static fallback for content that must be indexable.
+  - Map every client route to a URL that loads correctly on a direct request.
+  - Provide a server-rendered or static fallback for content that must be indexable.
+  - Show a useful message when scripts fail to load.
+  - Manage focus and the document title on each route change.
+- **S06 Pick an architecture for your requirements** [architecture] (F005, F012): The inferred rendering model is a data point, not a template. Choose server-rendered, static or client-rendered based on your content and team.
+  - List your content types, how often each changes and who edits it.
+  - Compare server-rendered, static and client-rendered options against that list.
+  - Record the decision and its trade-offs in an architecture decision record.
+- **S07 Test and observe your own routes** [operations] (F002, F005, F012): Treat each of your planned routes as something to verify and monitor. The 1 observed page(s) only indicate scale; build your test list from your own route map.
+  - Add a smoke test that loads every route you define and checks its status.
+  - Add a link checker to CI so broken internal links fail the build.
+  - Log requests with a request id and without personal data.
+  - Track error rates and response times per route and alert on regressions.
+- **S08 Set a performance budget for your own assets** [operations] (F004): Decide size and request limits for your own pages before choosing libraries, and enforce them automatically.
+  - Set a byte and request budget per page type.
+  - Measure bundle sizes in CI and fail when a budget is exceeded.
+  - Load non-critical scripts lazily and compress text assets.
 
 ## Denied targets
 

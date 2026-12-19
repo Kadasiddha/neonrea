@@ -1,0 +1,595 @@
+{
+  "schema_version": "neonrea.report/0.1",
+  "tool": {
+    "name": "neonrea",
+    "version": "0.1.0"
+  },
+  "generated_at": "2026-12-19T12:00:00+00:00",
+  "observed_at": "2026-12-19T12:00:00+00:00",
+  "scope": {
+    "authorization_id": "auth-repo-001",
+    "owner": "NeonREA maintainers (fixture is original and owned by this repository)",
+    "statement": "The repository owner authorizes read-only static audit of the bundled sample repository for testing.",
+    "target_kind": "local_repo",
+    "root": "sample_repo",
+    "granted_at": "2026-12-01T00:00:00+00:00",
+    "expires_at": "2027-12-01T00:00:00+00:00",
+    "allowed_observations": [
+      "repo_manifest",
+      "repo_structure"
+    ],
+    "deny_paths": [
+      "private/*"
+    ],
+    "allowed_paths": [
+      "*"
+    ],
+    "max_files": 500,
+    "max_file_bytes": 262144
+  },
+  "policy": [
+    "Observations were limited to the authorized scope listed below; denied targets were not read.",
+    "Secret-like and personal data were redacted before storage; form values were never recorded.",
+    "Resource contents (scripts, styles, images) were not copied; only size, hash and timestamps were recorded.",
+    "Suggestions are for an independent implementation. Do not reproduce the observed interface, text, levels or assets.",
+    "No scanning, exploit execution, form submission or model inference was performed.",
+    "Repository audit: files were listed without following symbolic links; secret-like files were recorded by name only and never opened.",
+    "Only dependency names and version specifiers were taken from manifests; URLs were reduced to host and path with credentials removed."
+  ],
+  "evidence": [
+    {
+      "id": "E0001",
+      "target": "package.json",
+      "observation_type": "repo_manifest",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": null,
+      "summary": "package.json manifest package.json: 6 dependency entries",
+      "reference": "repo:package.json",
+      "data": {
+        "ecosystem": "npm",
+        "dependencies": [
+          {
+            "name": "react",
+            "spec": "18.3.1",
+            "group": "runtime",
+            "pin": "exact"
+          },
+          {
+            "name": "react-dom",
+            "spec": "^18.3.1",
+            "group": "runtime",
+            "pin": "range"
+          },
+          {
+            "name": "date-fns",
+            "spec": "~3.6.0",
+            "group": "runtime",
+            "pin": "range"
+          },
+          {
+            "name": "tiny-plot-helper",
+            "spec": "*",
+            "group": "runtime",
+            "pin": "unbounded"
+          },
+          {
+            "name": "vite",
+            "spec": "^5.4.0",
+            "group": "dev",
+            "pin": "range"
+          },
+          {
+            "name": "eslint",
+            "spec": "latest",
+            "group": "dev",
+            "pin": "unbounded"
+          }
+        ],
+        "dependencies_truncated": false,
+        "script_names": [
+          "build",
+          "dev",
+          "test"
+        ],
+        "engines": {
+          "node": ">=20"
+        },
+        "declared_license": "MIT",
+        "private": true,
+        "workspaces": false,
+        "manifest_kind": "package.json",
+        "sha256": "aab290f4d1fdfc6483ceb76659c89e2038e4b6244671af427085dc842a47676b",
+        "bytes": 441
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Only dependency names, version specifiers and selected metadata were recorded."
+      ],
+      "source": "neonrea.observe_repo",
+      "permissions_scope": "auth-repo-001",
+      "redactions": []
+    },
+    {
+      "id": "E0002",
+      "target": "pyproject.toml",
+      "observation_type": "repo_manifest",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": null,
+      "summary": "pyproject.toml manifest pyproject.toml: 4 dependency entries",
+      "reference": "repo:pyproject.toml",
+      "data": {
+        "ecosystem": "python",
+        "dependencies": [
+          {
+            "name": "httpx",
+            "spec": ">=0.27,<1",
+            "group": "runtime",
+            "pin": "range"
+          },
+          {
+            "name": "rich",
+            "spec": "==13.7.1",
+            "group": "runtime",
+            "pin": "exact"
+          },
+          {
+            "name": "click",
+            "spec": "(none)",
+            "group": "runtime",
+            "pin": "unbounded"
+          },
+          {
+            "name": "pytest",
+            "spec": ">=8",
+            "group": "optional:dev",
+            "pin": "range"
+          }
+        ],
+        "dependencies_truncated": false,
+        "requires_python": ">=3.11",
+        "build_backend": "hatchling.build",
+        "build_requires": [
+          {
+            "name": "hatchling",
+            "spec": ">=1.25",
+            "group": "build",
+            "pin": "range"
+          }
+        ],
+        "declared_license": "MIT",
+        "manifest_kind": "pyproject.toml",
+        "sha256": "4c865eac47f3c7d0b258b91230fcde88a2c8a3c08933646757d40ff6bd7fb924",
+        "bytes": 401
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Only dependency names, version specifiers and selected metadata were recorded."
+      ],
+      "source": "neonrea.observe_repo",
+      "permissions_scope": "auth-repo-001",
+      "redactions": []
+    },
+    {
+      "id": "E0003",
+      "target": "requirements.txt",
+      "observation_type": "repo_manifest",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": null,
+      "summary": "requirements.txt manifest requirements.txt: 3 dependency entries",
+      "reference": "repo:requirements.txt",
+      "data": {
+        "ecosystem": "python",
+        "dependencies": [
+          {
+            "name": "rich",
+            "spec": "==13.7.1",
+            "group": "runtime",
+            "pin": "exact"
+          },
+          {
+            "name": "click",
+            "spec": ">=8.1",
+            "group": "runtime",
+            "pin": "range"
+          },
+          {
+            "name": "garden-shared",
+            "spec": "git+https://git.example.invalid/lantern/garden-shared.git@v0.2.0",
+            "group": "runtime",
+            "pin": "url",
+            "credentials_removed": true
+          }
+        ],
+        "dependencies_truncated": false,
+        "includes": [],
+        "index_urls": [
+          {
+            "option": "--extra-index-url",
+            "url": "https://packages.example.invalid/simple",
+            "credentials_removed": true
+          }
+        ],
+        "manifest_kind": "requirements.txt",
+        "sha256": "4cd56c7b426445daa2f9b02a0260a1aa6fc24889151201a09537b9855ff01fc9",
+        "bytes": 354
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Only dependency names, version specifiers and selected metadata were recorded."
+      ],
+      "source": "neonrea.observe_repo",
+      "permissions_scope": "auth-repo-001",
+      "redactions": []
+    },
+    {
+      "id": "E0004",
+      "target": ".",
+      "observation_type": "repo_structure",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": null,
+      "summary": "Repository tree: 10 files in 4 top-level directories; 1 CI config(s), 1 license file(s), 0 lockfile(s), 0 secret-like file(s) not read",
+      "reference": "repo:.",
+      "data": {
+        "files": 10,
+        "total_bytes": 3369,
+        "extensions_top15": {
+          ".js": 2,
+          "(none)": 1,
+          ".json": 1,
+          ".jsx": 1,
+          ".md": 1,
+          ".py": 1,
+          ".toml": 1,
+          ".txt": 1,
+          ".yml": 1
+        },
+        "top_level_dirs": [
+          ".github",
+          "src",
+          "tests",
+          "tools"
+        ],
+        "test_dirs": [
+          "tests"
+        ],
+        "ci_configs": [
+          {
+            "path": ".github/workflows/ci.yml",
+            "bytes": 144,
+            "sha256": "4a4135860b5175f6e89d7ca3a7f1333e1f4a20c2b690dcd03f4213058a7faf87"
+          }
+        ],
+        "license_files": [
+          {
+            "path": "LICENSE",
+            "spdx": "MIT",
+            "bytes": 1087,
+            "sha256": "c4954f6b24bff636edbd77d66fbee71b3c781183c995d40f09c98948b3d8d151"
+          }
+        ],
+        "readmes": [
+          {
+            "path": "README.md",
+            "bytes": 117
+          }
+        ],
+        "lockfiles": [],
+        "manifests": [
+          "package.json",
+          "pyproject.toml",
+          "requirements.txt"
+        ],
+        "secret_like_files": [],
+        "secret_like_count": 0,
+        "skipped_dirs": {},
+        "symlinks_not_followed": 0,
+        "outside_allowed_paths": 0,
+        "truncated": false,
+        "max_files": 500
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Static listing only; no code was executed, built or installed.",
+        "Only names, sizes and SHA-256 hashes of notable files were recorded; source contents were not copied.",
+        "Folders named .git, .tox, .venv, __pycache__, build, dist, node_modules, venv were skipped and symbolic links were not followed.",
+        "License ids are a heuristic match on the first 2 KB of each license file."
+      ],
+      "source": "neonrea.observe_repo",
+      "permissions_scope": "auth-repo-001",
+      "redactions": []
+    }
+  ],
+  "denials": [],
+  "findings": [
+    {
+      "id": "F001",
+      "category": "architecture",
+      "claim": "10 file(s) were listed across 4 top-level director(ies); most common extensions: .js (2), (none) (1), .json (1), .jsx (1), .md (1).",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0004"
+      ],
+      "basis": "",
+      "limitations": [
+        "Skipped folders (dependencies, build output, VCS metadata) are not counted."
+      ]
+    },
+    {
+      "id": "F002",
+      "category": "quality",
+      "claim": "Test directories are present: tests.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0004"
+      ],
+      "basis": "",
+      "limitations": [
+        "Tests were not run; their coverage and status are unknown."
+      ]
+    },
+    {
+      "id": "F003",
+      "category": "quality",
+      "claim": "CI workflows present: .github/workflows/ci.yml.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0004"
+      ],
+      "basis": "",
+      "limitations": [
+        "Workflow contents were hashed, not interpreted; whether CI passes is unknown."
+      ]
+    },
+    {
+      "id": "F004",
+      "category": "licensing",
+      "claim": "License file LICENSE declares MIT.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0004"
+      ],
+      "basis": "",
+      "limitations": [
+        "Heuristic match on the first 2 KB; it is not a legal review."
+      ]
+    },
+    {
+      "id": "F005",
+      "category": "quality",
+      "claim": "A README is present: README.md.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0004"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F006",
+      "category": "dependencies",
+      "claim": "package.json declares 2 dev, 4 runtime dependenc(ies); specifiers: 1 exact, 3 range, 2 unbounded.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0001"
+      ],
+      "basis": "",
+      "limitations": [
+        "Direct dependencies only; transitive dependencies are not resolved."
+      ]
+    },
+    {
+      "id": "F007",
+      "category": "dependencies",
+      "claim": "2 dependenc(ies) in package.json are unpinned with no version bound: tiny-plot-helper (*), eslint (latest).",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0001"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F008",
+      "category": "dependencies",
+      "claim": "No npm lockfile was found for package.json, so resolved versions are not recorded in the repository.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0004",
+        "E0001"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F009",
+      "category": "architecture",
+      "claim": "package.json defines script(s): build, dev, test.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0001"
+      ],
+      "basis": "",
+      "limitations": [
+        "Only script names were recorded; commands were not read or run."
+      ]
+    },
+    {
+      "id": "F010",
+      "category": "architecture",
+      "claim": "package.json declares runtime requirement(s): node >=20.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0001"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F011",
+      "category": "dependencies",
+      "claim": "pyproject.toml declares 1 optional:dev, 3 runtime dependenc(ies); specifiers: 1 exact, 2 range, 1 unbounded.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0002"
+      ],
+      "basis": "",
+      "limitations": [
+        "Direct dependencies only; transitive dependencies are not resolved."
+      ]
+    },
+    {
+      "id": "F012",
+      "category": "dependencies",
+      "claim": "1 dependenc(ies) in pyproject.toml are unpinned with no version bound: click ((none)).",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0002"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F013",
+      "category": "dependencies",
+      "claim": "No python lockfile was found for pyproject.toml, so resolved versions are not recorded in the repository.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0004",
+        "E0002"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F014",
+      "category": "architecture",
+      "claim": "pyproject.toml declares runtime requirement(s): Python >=3.11.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0002"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F015",
+      "category": "architecture",
+      "claim": "pyproject.toml declares build backend hatchling.build.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0002"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F016",
+      "category": "dependencies",
+      "claim": "requirements.txt declares 3 runtime dependenc(ies); specifiers: 1 exact, 1 range, 1 url.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0003"
+      ],
+      "basis": "",
+      "limitations": [
+        "Direct dependencies only; transitive dependencies are not resolved."
+      ]
+    },
+    {
+      "id": "F017",
+      "category": "security",
+      "claim": "2 URL(s) in requirements.txt embed credentials (garden-shared, --extra-index-url); the credentials were removed before storage.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0003"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F018",
+      "category": "architecture",
+      "claim": "The repository is likely a React application or library.",
+      "confidence": "inferred",
+      "evidence_ids": [
+        "E0001"
+      ],
+      "basis": "'react' is a runtime dependency in package.json",
+      "limitations": [
+        "A declared dependency may be unused; source code was not analysed."
+      ]
+    }
+  ],
+  "unknowns": [
+    {
+      "topic": "runtime behaviour",
+      "reason": "Nothing was executed, built or installed; behaviour, performance and network use are not observable statically."
+    },
+    {
+      "topic": "transitive dependencies and their licenses",
+      "reason": "Only direct dependencies declared in manifests were read; dependency trees and their licenses were not resolved (no network access)."
+    },
+    {
+      "topic": "vulnerabilities",
+      "reason": "No advisory database was consulted; dependency versions were not checked for known vulnerabilities."
+    },
+    {
+      "topic": "source code quality and test results",
+      "reason": "Source files were counted, not read; tests and CI were not run."
+    },
+    {
+      "topic": "version control history",
+      "reason": "Git metadata was skipped, so authorship, history and ignore rules were not examined."
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "S01",
+      "title": "Bound dependency versions",
+      "detail": "Replace '*', 'latest' and unconstrained entries with explicit version ranges or exact pins so installs are reproducible.",
+      "based_on": [
+        "F007",
+        "F012"
+      ],
+      "template_id": "",
+      "category": "",
+      "checklist": []
+    },
+    {
+      "id": "S02",
+      "title": "Commit a lockfile",
+      "detail": "Generate and commit the ecosystem's lockfile so builds resolve the same versions and can be audited.",
+      "based_on": [
+        "F008",
+        "F013"
+      ],
+      "template_id": "",
+      "category": "",
+      "checklist": []
+    },
+    {
+      "id": "S03",
+      "title": "Remove credentials from dependency URLs",
+      "detail": "Rotate any token that appeared in a manifest, then use a credential helper, environment variable or package-registry auth instead of embedding it in URLs.",
+      "based_on": [
+        "F017"
+      ],
+      "template_id": "",
+      "category": "",
+      "checklist": []
+    },
+    {
+      "id": "S04",
+      "title": "Review dependency licenses and advisories",
+      "detail": "Resolve the full dependency tree with the ecosystem's tools, record each license, and run an advisory scan; this report covers direct declarations only.",
+      "based_on": [
+        "F006",
+        "F011",
+        "F016"
+      ],
+      "template_id": "",
+      "category": "",
+      "checklist": []
+    }
+  ]
+}
