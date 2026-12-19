@@ -1,0 +1,41 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+out/
+.venv/
+.env
+
+# coverage
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+private/
+
+# Private observation data: never commit
+runs/
+docs/runs/
+targets/*.json
+!targets/*.example.json
+receipts.jsonl
+checkpoint.json
+*.pem
+*.key
+.env.*
+
+# Internal documentation stays local (publication allowlist policy)
+docs/
+AGENTS.md
+HANDOFF.md
+ROADMAP*.md
+PROGRESS*.md
+ACCEPTANCE*.md
+ARCHITECTURE*.md
+*.plan.md
+notes/
+
+# Local assistant/tooling state; never published
+.claude/
+CLAUDE.md

@@ -1,0 +1,22 @@
+{
+  "id": "auth-demo-app-001",
+  "owner": "NeonREA maintainers (the demo app is original and part of this repository)",
+  "statement": "Read-only observation of the bundled demo app served on loopback by scripts/make_samples.py.",
+  "target": {
+    "kind": "local_app",
+    "origin": "http://127.0.0.1:8799",
+    "entry": "/",
+    "allowed_paths": ["/*"],
+    "deny_paths": ["/admin/*"],
+    "max_pages": 6,
+    "max_requests": 8,
+    "min_interval_s": 0,
+    "timeout_s": 10,
+    "max_bytes": 500000,
+    "respect_robots": true,
+    "browser_max_requests": 30
+  },
+  "granted_at": "2026-12-01T00:00:00Z",
+  "expires_at": "2036-12-01T00:00:00Z",
+  "allowed_observations": ["dom", "navigation", "resource_metadata", "http_response", "browser_render"]
+}

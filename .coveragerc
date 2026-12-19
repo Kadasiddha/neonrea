@@ -1,0 +1,6 @@
+[run]
+source = src/neonrea
+concurrency = thread,greenlet
+
+[report]
+show_missing = true

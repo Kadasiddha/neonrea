@@ -1,0 +1,462 @@
+"""Rule-based analyzer: turns evidence into findings labeled observed / inferred / unknown.
+
+Every finding cites evidence IDs. Inferences say what they rest on. Anything the
+evidence cannot support goes to `unknowns` and is never guessed.
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from urllib.parse import urlparse
+
+from .evidence import EvidenceStore
+from .observe_fixture import SiteModel
+from .redact import redact_text
+from .templates import select as select_templates
+
+MOUNT_IDS = {"root", "app", "__next", "__nuxt", "svelte", "main-app"}
+
+
+@dataclass
+class Finding:
+    id: str
+    category: str  # navigation | interface | dependencies | architecture | accessibility
+    claim: str
+    confidence: str  # observed | inferred
+    evidence_ids: list[str]
+    basis: str = ""
+    limitations: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Unknown:
+    topic: str
+    reason: str
+
+
+@dataclass
+class Suggestion:
+    id: str
+    title: str
+    detail: str
+    based_on: list[str]
+    template_id: str = ""
+    category: str = ""
+    checklist: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Analysis:
+    findings: list[Finding] = field(default_factory=list)
+    unknowns: list[Unknown] = field(default_factory=list)
+    suggestions: list[Suggestion] = field(default_factory=list)
+
+    def finding(self, **kw) -> str:
+        fid = f"F{len(self.findings) + 1:03d}"
+        # Claims may quote page data (e.g. form actions), so redact them like evidence.
+        for key in ("claim", "basis"):
+            if kw.get(key):
+                kw[key] = redact_text(kw[key])[0]
+        self.findings.append(Finding(id=fid, **kw))
+        return fid
+
+    def suggest(self, title: str, detail: str, based_on: list[str], **extra) -> None:
+        self.suggestions.append(Suggestion(f"S{len(self.suggestions) + 1:02d}", title, detail, based_on, **extra))
+
+    def to_dict(self) -> dict:
+        return {
+            "findings": [asdict(f) for f in self.findings],
+            "unknowns": [asdict(u) for u in self.unknowns],
+            "suggestions": [asdict(s) for s in self.suggestions],
+        }
+
+
+def analyze(site: SiteModel, store: EvidenceStore) -> Analysis:
+    a = Analysis()
+    if site.kind == "local_repo":
+        _repo_findings(a, site)  # repository audits share no page-based rules
+        return a
+    pages = site.pages
+    page_ids = [p["evidence"] for p in pages.values()]
+    n = len(pages)
+
+    if n == 0:
+        a.unknowns.append(Unknown("everything", "No page could be observed within the authorized scope."))
+        return a
+
+    if site.robots_evidence:
+        a.finding(category="navigation", claim="robots.txt was checked before any page request and its policy was applied.", confidence="observed", evidence_ids=[site.robots_evidence])
+    if site.not_fetched:
+        a.finding(category="navigation", claim=f"{len(site.not_fetched)} in-scope URL(s) were discovered but not fetched because the page or request budget was reached.", confidence="observed", evidence_ids=[site.nav_evidence] if site.nav_evidence else page_ids, limitations=["Pages that were not fetched are not described in this report."])
+
+    # --- navigation -----------------------------------------------------
+    nav_ids = [site.nav_evidence] if site.nav_evidence else page_ids
+    f_nav = a.finding(
+        category="navigation",
+        claim=f"{n} page(s) are reachable through static links from the entry page.",
+        confidence="observed",
+        evidence_ids=nav_ids,
+        limitations=["Routes created only by JavaScript are not visible to this observer."],
+    )
+    if site.broken_links:
+        a.finding(
+            category="navigation",
+            claim=f"{len(site.broken_links)} internal link(s) point to missing files: "
+            + ", ".join(sorted({t for _, t, _ in site.broken_links})),
+            confidence="observed",
+            evidence_ids=[e for _, _, e in site.broken_links],
+        )
+    if site.external_origins:
+        a.finding(
+            category="navigation",
+            claim="Pages link to external origins that were not followed: " + ", ".join(sorted(site.external_origins)),
+            confidence="observed",
+            evidence_ids=list(site.external_origins.values()),
+        )
+    if store.denials:
+        a.finding(
+            category="navigation",
+            claim=f"{len(store.denials)} target(s) were denied by the authorization scope and not observed.",
+            confidence="observed",
+            evidence_ids=nav_ids,
+            basis="See the denials list in the report; no content from denied targets is recorded.",
+        )
+
+    # --- interface ------------------------------------------------------
+    with_nav = [p for p, v in pages.items() if v["model"].landmarks.get("nav")]
+    with_main = [p for p, v in pages.items() if v["model"].landmarks.get("main")]
+    f_layout = a.finding(
+        category="interface",
+        claim=f"{len(with_nav)}/{n} page(s) contain a <nav> landmark and {len(with_main)}/{n} contain <main>.",
+        confidence="observed",
+        evidence_ids=page_ids,
+    )
+    form_fids: list[str] = []
+    has_password = False
+    for path, v in sorted(pages.items()):
+        for form in v["model"].forms:
+            types = sorted({f["type"] for f in form["fields"]})
+            has_password |= "password" in types
+            form_fids.append(
+                a.finding(
+                    category="interface",
+                    claim=f"Form on {path} uses {form['method'].upper()} to '{form['action'] or '(same page)'}' "
+                    f"with {len(form['fields'])} field(s) of type(s) {', '.join(types) or 'none'}.",
+                    confidence="observed",
+                    evidence_ids=[v["evidence"]],
+                    limitations=["Field values are never recorded; the form was not submitted."],
+                )
+            )
+
+    # --- accessibility --------------------------------------------------
+    missing_alt = [(p, v["evidence"]) for p, v in pages.items() if any(not i["has_alt"] for i in v["model"].images)]
+    no_lang = [(p, v["evidence"]) for p, v in pages.items() if not v["model"].lang]
+    unlabeled = [
+        (p, v["evidence"])
+        for p, v in pages.items()
+        if any(not f["has_label_hint"] and f["type"] not in {"hidden", "submit"} for fm in v["model"].forms for f in fm["fields"])
+    ]
+    a11y_fids = []
+    if missing_alt:
+        a11y_fids.append(a.finding(category="accessibility", claim="Images without alt attributes on: " + ", ".join(sorted(p for p, _ in missing_alt)), confidence="observed", evidence_ids=[e for _, e in missing_alt]))
+    if no_lang:
+        a11y_fids.append(a.finding(category="accessibility", claim="Pages without an html lang attribute: " + ", ".join(sorted(p for p, _ in no_lang)), confidence="observed", evidence_ids=[e for _, e in no_lang]))
+    if unlabeled:
+        a11y_fids.append(a.finding(category="accessibility", claim="Form fields without an id, aria-label or placeholder on: " + ", ".join(sorted(p for p, _ in unlabeled)), confidence="observed", evidence_ids=[e for _, e in unlabeled]))
+
+    # --- dependencies ---------------------------------------------------
+    local = {k: r for k, r in site.resources.items() if not r["external"] and not r.get("missing") and not r.get("not_fetched")}
+    referenced = {k: r for k, r in site.resources.items() if not r["external"] and r.get("not_fetched")}
+    external = {k: r for k, r in site.resources.items() if r["external"]}
+    missing = {k: r for k, r in site.resources.items() if r.get("missing")}
+    dep_fids = []
+    if local:
+        total = sum(r["bytes"] for r in local.values())
+        dep_fids.append(a.finding(category="dependencies", claim=f"{len(local)} local resource(s) totalling {total} bytes are referenced.", confidence="observed", evidence_ids=[r["evidence"] for r in local.values()]))
+    if referenced:
+        dep_fids.append(a.finding(category="dependencies", claim=f"{len(referenced)} same-origin resource(s) are referenced; they were not downloaded: " + ", ".join(sorted(urlparse(k).path for k in referenced)), confidence="observed", evidence_ids=[r["evidence"] for r in referenced.values()], limitations=["Bundles are not downloaded, so their size, framework and licenses are unknown."]))
+    if external:
+        dep_fids.append(a.finding(category="dependencies", claim="External resources are loaded from: " + ", ".join(sorted(external)), confidence="observed", evidence_ids=[r["evidence"] for r in external.values()], limitations=["Versions and licenses of external resources are unknown."]))
+        a.unknowns.append(Unknown("external dependency versions and licenses", "External resources were not fetched."))
+    if missing:
+        a.finding(category="dependencies", claim="Referenced resources are missing: " + ", ".join(sorted(missing)), confidence="observed", evidence_ids=[r["evidence"] for r in missing.values()])
+    inline = [(p, v["evidence"]) for p, v in pages.items() if any(not s["src"] and s["inline_bytes"] for s in v["model"].scripts)]
+    if inline:
+        a.finding(category="dependencies", claim="Inline scripts are present on: " + ", ".join(sorted(p for p, _ in inline)), confidence="observed", evidence_ids=[e for _, e in inline], limitations=["Only size and hash of inline code were recorded."])
+
+    # --- architecture (inferences) --------------------------------------
+    arch_fids = []
+    if n > 1 and site.edges:
+        arch_fids.append(a.finding(category="architecture", claim="The application is likely a multi-page site in which each page is a separate HTML document.", confidence="inferred", evidence_ids=nav_ids, basis=f"{n} distinct HTML files are linked with plain anchors."))
+    # Only infer client rendering when the same page has both an empty mount container and a script.
+    mounts = [
+        (p, v["evidence"], c, len(v["model"].scripts))
+        for p, v in pages.items()
+        if v["model"].scripts
+        for c in v["model"].empty_containers
+        if c in MOUNT_IDS
+    ]
+    if mounts:
+        basis = "; ".join(f"{p}: empty element id={c} and {k} script tag(s)" for p, _, c, k in sorted(mounts))
+        arch_fids.append(a.finding(category="architecture", claim="Part of the interface is probably rendered on the client into an empty mount container.", confidence="inferred", evidence_ids=sorted({m[1] for m in mounts}), basis=basis))
+    generators = {(v["model"].meta["generator"], v["evidence"]) for v in pages.values() if v["model"].meta.get("generator")}
+    if generators:
+        names = sorted({g for g, _ in generators})
+        arch_fids.append(a.finding(category="architecture", claim="The pages declare generator(s): " + ", ".join(names) + ". The tooling may be this, but the meta tag is self-reported.", confidence="inferred", evidence_ids=sorted({e for _, e in generators}), basis="<meta name=generator> content."))
+    else:
+        a.unknowns.append(Unknown("framework or build tool", "No generator declaration was found and framework fingerprints are not guessed."))
+
+    http_fids = _http_findings(a, site)
+    browser_fids = _browser_findings(a, site)
+    servers = {(h["headers"]["server"], h["evidence"]) for h in site.http.values() if h["headers"].get("server")}
+    if servers:
+        arch_fids.append(a.finding(category="architecture", claim="The server identifies itself as: " + ", ".join(sorted({v for v, _ in servers})) + ". This header is self-reported and may name a proxy or CDN rather than the application server.", confidence="inferred", evidence_ids=sorted({e for _, e in servers}), basis="HTTP Server response header."))
+        a.unknowns.append(Unknown("application backend technology", "Only the Server header was seen; it may describe a proxy or CDN."))
+    elif site.kind == "local_fixture":
+        a.unknowns.append(Unknown("server or backend technology", "Static files were observed; no server response or headers exist for a local fixture."))
+    else:
+        a.unknowns.append(Unknown("server or backend technology", "No Server header was returned and fingerprinting is not attempted."))
+    if not site.browser:
+        a.unknowns.append(Unknown("runtime API calls and data flow", "JavaScript was not executed and no browser network traffic was captured."))
+    a.unknowns.append(Unknown("data storage", "Storage is not observable from HTML or headers; browser storage was not read."))
+    if has_password:
+        a.unknowns.append(Unknown("authentication mechanism", "A password field exists, but how credentials are verified cannot be observed without submitting the form, which is not done."))
+
+    # --- independent implementation suggestions -------------------------
+    # Finding groups activate templates in templates.py. Keys no template names
+    # (e.g. future "repo_*" groups) are ignored by the selector.
+    groups: dict[str, list[str]] = {
+        "nav": [f_nav],
+        "layout": [f_layout],
+        "forms": form_fids,
+        "auth": form_fids if has_password else [],
+        "a11y": a11y_fids,
+        "deps": dep_fids,
+        "http_headers": http_fids,
+        "client_render": browser_fids,
+        "architecture": arch_fids,
+    }
+    context = {"page_count": n}
+    for tpl, based_on in select_templates(groups, context):
+        a.suggest(tpl.title, tpl.render_detail(context), based_on, template_id=tpl.id, category=tpl.category, checklist=list(tpl.checklist))
+    return a
+
+
+def _http_findings(a: Analysis, site: SiteModel) -> list[str]:
+    fids: list[str] = []
+    pages_http = [(u, h) for u, h in site.http.items() if h["status"] is not None]
+    if not pages_http:
+        return fids
+    statuses = ", ".join(f"{urlparse(u).path or '/'} {h['status']}" for u, h in pages_http)
+    fids.append(a.finding(category="interface", claim=f"HTTP responses: {statuses}.", confidence="observed", evidence_ids=[h["evidence"] for _, h in pages_http]))
+    ok = [(u, h) for u, h in pages_http if 200 <= h["status"] < 300]
+    if ok:
+        present = sorted({k for _, h in ok for k in h["headers"] if k in _SECURITY})
+        missing = [k for k in _SECURITY if k not in present]
+        fids.append(a.finding(category="security_headers", claim=f"Successful responses include: {', '.join(present) or 'none of the common security headers'}; absent from every observed response: {', '.join(missing) or 'none'}.", confidence="observed", evidence_ids=[h["evidence"] for _, h in ok], limitations=["Only the responses fetched in this run were checked; other routes may differ."]))
+        if all(h["https"] for _, h in ok):
+            fids.append(a.finding(category="security_headers", claim="All observed pages were served over HTTPS.", confidence="observed", evidence_ids=[h["evidence"] for _, h in ok]))
+    cookies = [(u, h) for u, h in pages_http if h["cookies"]]
+    if cookies:
+        n = sum(len(h["cookies"]) for _, h in cookies)
+        insecure = sum(1 for _, h in cookies for c in h["cookies"] if not (c["secure"] and c["httponly"]))
+        fids.append(a.finding(category="security_headers", claim=f"{n} cookie(s) were set; {insecure} lack Secure or HttpOnly. Cookie names and values were not recorded.", confidence="observed", evidence_ids=[h["evidence"] for _, h in cookies]))
+    return fids
+
+
+def _browser_findings(a: Analysis, site: SiteModel) -> list[str]:
+    fids: list[str] = []
+    rendered = [(u, b) for u, b in sorted(site.browser.items()) if b.get("rendered_containers")]
+    if rendered:
+        containers = sorted({c for _, b in rendered for c in b["rendered_containers"]})
+        shown = ", ".join(u for u, _ in rendered[:10]) + (" …" if len(rendered) > 10 else "")
+        fids.append(a.finding(category="architecture", claim=f"On {len(rendered)} rendered page(s) ({shown}), JavaScript filled the container(s) {', '.join(containers)}, which were empty in the static HTML: the interface is rendered on the client.", confidence="observed", evidence_ids=sorted({e for _, b in rendered for e in b["evidence_ids"]}), basis="Static HTML and the browser-rendered DOM were compared."))
+    button_nav = [(u, b) for u, b in sorted(site.browser.items()) if b.get("links", 0) == 0 and b.get("buttons", 0) > 0]
+    if button_nav:
+        ids = sorted({e for _, b in button_nav for e in b["evidence_ids"]})
+        fids.append(a.finding(category="navigation", claim=f"{len(button_nav)} rendered page(s) contain buttons but no links, so navigation probably happens in script when a button is clicked.", confidence="inferred", evidence_ids=ids, basis="Rendered DOM had 0 <a href> elements and " + ", ".join(str(b["buttons"]) for _, b in button_nav) + " button(s)."))
+        a.unknowns.append(Unknown("routes reachable only through buttons", "The observer never clicks; routes not linked with <a href> are seen only if the authorization lists them in seed_routes."))
+    seeded = sorted(u for u, b in site.browser.items() if b.get("seeded"))
+    if seeded:
+        ids = sorted({e for u in seeded for e in site.browser[u]["evidence_ids"]})
+        fids.append(a.finding(category="navigation", claim=f"{len(seeded)} owner-listed route(s) were rendered: " + ", ".join(u.split("#", 1)[1] for u in seeded[:20]), confidence="observed", evidence_ids=ids, limitations=["These routes come from the authorization's seed_routes, not from discovery."]))
+    routes = sorted({r for b in site.browser.values() for r in b.get("hash_routes", [])})
+    if routes:
+        ids = sorted({e for b in site.browser.values() for e in b["evidence_ids"]})
+        fids.append(a.finding(category="navigation", claim=f"Client-side hash routes found in the rendered pages: {', '.join(routes[:20])}" + (" …" if len(routes) > 20 else ""), confidence="observed", evidence_ids=ids))
+    if site.executor_evidence:
+        fids.append(a.finding(category="navigation", claim=f"An external executor replayed a read-only plan and produced {len(site.executor_evidence) - 1} receipt(s); see the evidence for each step's status.", confidence="observed", evidence_ids=site.executor_evidence))
+    if site.browser_requests_evidence:
+        fids.append(a.finding(category="dependencies", claim="Browser network requests were limited to the authorized origin; requests to other origins were blocked and counted.", confidence="observed", evidence_ids=[site.browser_requests_evidence], limitations=["Response bodies of browser requests were not stored."]))
+    return fids
+
+
+_SECURITY = (
+    "strict-transport-security", "content-security-policy", "x-content-type-options",
+    "x-frame-options", "referrer-policy", "permissions-policy",
+)
+
+
+# --- local_repo (static repository audit) -----------------------------------
+
+# Dependency name -> what its presence suggests. Inferences only; presence is not usage.
+_FRAMEWORK_HINTS = {
+    "react": "a React application or library",
+    "next": "a Next.js application",
+    "vue": "a Vue application",
+    "svelte": "a Svelte application",
+    "@angular/core": "an Angular application",
+    "express": "a Node.js HTTP server (Express)",
+    "fastify": "a Node.js HTTP server (Fastify)",
+    "electron": "an Electron desktop application",
+    "django": "a Django web application",
+    "flask": "a Flask web application",
+    "fastapi": "a FastAPI web service",
+    "actix-web": "a Rust web service (actix-web)",
+    "axum": "a Rust web service (axum)",
+    "github.com/gin-gonic/gin": "a Go web service (Gin)",
+}
+_LOCK_ECOSYSTEMS = {"npm", "python", "cargo", "go"}
+
+
+def _has_lockfile(repo, manifest_path: str, ecosystem: str) -> bool:
+    """A lockfile counts if it sits in the manifest's folder or any parent (workspaces)."""
+    folder = manifest_path.rsplit("/", 1)[0] if "/" in manifest_path else ""
+    for lock in repo.lockfiles:
+        lock_dir = lock["path"].rsplit("/", 1)[0] if "/" in lock["path"] else ""
+        if lock["ecosystem"] == ecosystem and (lock_dir == "" or folder == lock_dir or folder.startswith(lock_dir + "/")):
+            return True
+    return False
+
+
+def _nearest_license(repo, manifest_path: str) -> dict | None:
+    """The license file in the manifest's folder or its closest parent."""
+    folder = manifest_path.rsplit("/", 1)[0] if "/" in manifest_path else ""
+    while True:
+        for lic in repo.license_files:
+            if (lic["path"].rsplit("/", 1)[0] if "/" in lic["path"] else "") == folder:
+                return lic
+        if not folder:
+            return None
+        folder = folder.rsplit("/", 1)[0] if "/" in folder else ""
+
+
+def _listed(items: list[str], limit: int = 10) -> str:
+    return ", ".join(items[:limit]) + (f" (+{len(items) - limit} more)" if len(items) > limit else "")
+
+
+def _repo_findings(a: Analysis, site: SiteModel) -> list[str]:
+    """Findings, unknowns and suggestions for a statically observed source repository."""
+    repo = site.repo
+    fids: list[str] = []
+    sid = repo.structure_evidence if repo else None
+    manifests = [m for m in (repo.manifests if repo else []) if m["data"].get("ecosystem")]
+    if not sid and not manifests:
+        a.unknowns.append(Unknown("everything", "No repository structure or manifest could be observed within the authorized scope."))
+        return fids
+
+    hygiene: list[str] = []
+    if sid:
+        exts = ", ".join(f"{k} ({v})" for k, v in list(repo.extensions.items())[:5]) or "none"
+        f_tree = a.finding(category="architecture", claim=f"{repo.files} file(s) were listed across {len(repo.top_level_dirs)} top-level director(ies); most common extensions: {exts}.", confidence="observed", evidence_ids=[sid], limitations=["Skipped folders (dependencies, build output, VCS metadata) are not counted."])
+        fids.append(f_tree)
+        if repo.truncated:
+            fids.append(a.finding(category="architecture", claim=f"The walk stopped at the max_files budget after {repo.files} file(s); later files were not listed.", confidence="observed", evidence_ids=[sid]))
+        if repo.test_dirs:
+            fids.append(a.finding(category="quality", claim="Test directories are present: " + _listed(repo.test_dirs) + ".", confidence="observed", evidence_ids=[sid], limitations=["Tests were not run; their coverage and status are unknown."]))
+        else:
+            hygiene.append(a.finding(category="quality", claim="No tests directory (tests, test, __tests__, spec) was found.", confidence="observed", evidence_ids=[sid], limitations=["Tests placed beside source files are not detected by directory name."]))
+        if repo.ci_configs:
+            fids.append(a.finding(category="quality", claim="CI workflows present: " + _listed([c["path"] for c in repo.ci_configs]) + ".", confidence="observed", evidence_ids=[sid], limitations=["Workflow contents were hashed, not interpreted; whether CI passes is unknown."]))
+        else:
+            hygiene.append(a.finding(category="quality", claim="No CI configuration was found (GitHub Actions, GitLab CI, CircleCI, Travis, Azure Pipelines, Jenkins and similar).", confidence="observed", evidence_ids=[sid]))
+        if repo.license_files:
+            for lic in repo.license_files:
+                spdx = lic["spdx"]
+                claim = f"License file {lic['path']} declares {spdx}." if spdx not in {"unrecognized", "unreadable"} else f"License file {lic['path']} is present but its license could not be identified ({spdx})."
+                fids.append(a.finding(category="licensing", claim=claim, confidence="observed", evidence_ids=[sid], limitations=["Heuristic match on the first 2 KB; it is not a legal review."]))
+            for m in manifests:
+                declared = m["data"].get("declared_license")
+                lic = _nearest_license(repo, m["path"])
+                if declared and lic and not declared.startswith("file:") and lic["spdx"] not in {declared, "unrecognized", "unreadable"}:
+                    fids.append(a.finding(category="licensing", claim=f"{m['path']} declares license '{declared}', which differs from {lic['path']} ({lic['spdx']}).", confidence="observed", evidence_ids=[sid, m["evidence"]]))
+        if not any("/" not in lic["path"] for lic in repo.license_files):
+            hygiene.append(a.finding(category="licensing", claim="No LICENSE, LICENCE or COPYING file was found at the repository root.", confidence="observed", evidence_ids=[sid]))
+        if repo.readmes:
+            fids.append(a.finding(category="quality", claim="A README is present: " + _listed([r["path"] for r in repo.readmes]) + ".", confidence="observed", evidence_ids=[sid]))
+        if repo.secret_like:
+            hygiene.append(a.finding(category="security", claim=f"{repo.secret_like_count} secret-like file(s) exist in the working tree: {_listed(repo.secret_like)}. Their contents were not read.", confidence="observed", evidence_ids=[sid], limitations=["Git metadata was not read, so whether these files are committed or ignored is unknown."]))
+            a.unknowns.append(Unknown("secret-like files", "Contents were never read, so whether they hold live credentials, and whether they are committed, is unknown."))
+        if repo.escaping_symlinks:
+            fids.append(a.finding(category="security", claim=f"{repo.escaping_symlinks} symbolic link(s) point outside the repository root; they were not followed.", confidence="observed", evidence_ids=[sid]))
+
+    # --- manifests ------------------------------------------------------
+    dep_fids: list[str] = []
+    unbounded_fids: list[str] = []
+    lock_fids: list[str] = []
+    cred_fids: list[str] = []
+    hints: dict[str, list[tuple[str, str]]] = {}
+    for m in manifests:
+        d = m["data"]
+        deps = d.get("dependencies", [])
+        groups: dict[str, int] = {}
+        for dep in deps:
+            groups[dep["group"]] = groups.get(dep["group"], 0) + 1
+        counts = ", ".join(f"{n} {g}" for g, n in sorted(groups.items())) or "no"
+        pins: dict[str, int] = {}
+        for dep in deps:
+            pins[dep["pin"]] = pins.get(dep["pin"], 0) + 1
+        pin_text = ", ".join(f"{n} {k}" for k, n in sorted(pins.items()))
+        dep_fids.append(a.finding(category="dependencies", claim=f"{m['path']} declares {counts} dependenc(ies)" + (f"; specifiers: {pin_text}" if pin_text else "") + ".", confidence="observed", evidence_ids=[m["evidence"]], limitations=["Direct dependencies only; transitive dependencies are not resolved."]))
+        unbounded = [f"{dep['name']} ({dep['spec']})" for dep in deps if dep["pin"] == "unbounded"]
+        if unbounded:
+            unbounded_fids.append(a.finding(category="dependencies", claim=f"{len(unbounded)} dependenc(ies) in {m['path']} are unpinned with no version bound: {_listed(unbounded)}.", confidence="observed", evidence_ids=[m["evidence"]]))
+        creds = [dep["name"] for dep in deps if dep.get("credentials_removed")] + [i["option"] for i in d.get("index_urls", []) if i.get("credentials_removed")]
+        if creds:
+            cred_fids.append(a.finding(category="security", claim=f"{len(creds)} URL(s) in {m['path']} embed credentials ({_listed(creds)}); the credentials were removed before storage.", confidence="observed", evidence_ids=[m["evidence"]]))
+        eco = d.get("ecosystem")
+        lockable = eco in _LOCK_ECOSYSTEMS and m["kind"] != "requirements.txt" and eco != "go"
+        if sid and lockable and deps and not _has_lockfile(repo, m["path"], eco):
+            lock_fids.append(a.finding(category="dependencies", claim=f"No {eco} lockfile was found for {m['path']}, so resolved versions are not recorded in the repository.", confidence="observed", evidence_ids=[sid, m["evidence"]]))
+        if d.get("script_names"):
+            fids.append(a.finding(category="architecture", claim=f"{m['path']} defines script(s): {_listed(d['script_names'], 15)}.", confidence="observed", evidence_ids=[m["evidence"]], limitations=["Only script names were recorded; commands were not read or run."]))
+        runtime = [(k, v) for k, v in (("Python", d.get("requires_python")), ("Go", d.get("go_version")), ("Rust", d.get("rust_version"))) if v]
+        runtime += [(k, v) for k, v in d.get("engines", {}).items()]
+        if runtime:
+            fids.append(a.finding(category="architecture", claim=f"{m['path']} declares runtime requirement(s): " + ", ".join(f"{k} {v}" for k, v in runtime) + ".", confidence="observed", evidence_ids=[m["evidence"]]))
+        if d.get("build_backend"):
+            fids.append(a.finding(category="architecture", claim=f"{m['path']} declares build backend {d['build_backend']}.", confidence="observed", evidence_ids=[m["evidence"]]))
+        for dep in deps:
+            hint = _FRAMEWORK_HINTS.get(dep["name"].casefold())
+            if hint and dep["group"] in {"runtime", "peer"}:
+                hints.setdefault(hint, []).append((m["path"], m["evidence"], dep["name"]))
+    if sid and repo.lockfiles:
+        fids.append(a.finding(category="dependencies", claim="Lockfiles present: " + _listed([lf["path"] for lf in repo.lockfiles]) + ".", confidence="observed", evidence_ids=[sid]))
+    arch_fids = []
+    for hint, sources in sorted(hints.items()):
+        basis = "; ".join(f"'{name}' is a runtime dependency in {path}" for path, _, name in sources)
+        arch_fids.append(a.finding(category="architecture", claim=f"The repository is likely {hint}.", confidence="inferred", evidence_ids=sorted({e for _, e, _ in sources}), basis=basis, limitations=["A declared dependency may be unused; source code was not analysed."]))
+    for m in repo.manifests if repo else []:
+        if m["data"].get("parse_error"):
+            a.unknowns.append(Unknown(f"dependencies in {m['path']}", f"The manifest did not parse ({m['data']['parse_error']})."))
+    if not manifests:
+        a.unknowns.append(Unknown("dependencies", "No supported manifest (package.json, pyproject.toml, requirements*.txt, go.mod, Cargo.toml) was observed."))
+
+    a.unknowns.append(Unknown("runtime behaviour", "Nothing was executed, built or installed; behaviour, performance and network use are not observable statically."))
+    a.unknowns.append(Unknown("transitive dependencies and their licenses", "Only direct dependencies declared in manifests were read; dependency trees and their licenses were not resolved (no network access)."))
+    a.unknowns.append(Unknown("vulnerabilities", "No advisory database was consulted; dependency versions were not checked for known vulnerabilities."))
+    a.unknowns.append(Unknown("source code quality and test results", "Source files were counted, not read; tests and CI were not run."))
+    a.unknowns.append(Unknown("version control history", "Git metadata was skipped, so authorship, history and ignore rules were not examined."))
+
+    # --- suggestions for the owner's own repository ----------------------
+    if unbounded_fids:
+        a.suggest("Bound dependency versions", "Replace '*', 'latest' and unconstrained entries with explicit version ranges or exact pins so installs are reproducible.", unbounded_fids)
+    if lock_fids:
+        a.suggest("Commit a lockfile", "Generate and commit the ecosystem's lockfile so builds resolve the same versions and can be audited.", lock_fids)
+    if cred_fids:
+        a.suggest("Remove credentials from dependency URLs", "Rotate any token that appeared in a manifest, then use a credential helper, environment variable or package-registry auth instead of embedding it in URLs.", cred_fids)
+    if hygiene:
+        a.suggest("Close repository hygiene gaps", "Add what is missing (tests, CI, a license file) and keep secret files out of the tree: ignore them, ship a placeholder example, and rotate anything that may have been committed.", hygiene)
+    if dep_fids:
+        a.suggest("Review dependency licenses and advisories", "Resolve the full dependency tree with the ecosystem's tools, record each license, and run an advisory scan; this report covers direct declarations only.", dep_fids)
+    return fids + dep_fids + unbounded_fids + lock_fids + cred_fids + hygiene + arch_fids

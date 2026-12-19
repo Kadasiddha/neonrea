@@ -1,0 +1,9 @@
+NeonREA
+Copyright 2026 The NeonREA contributors
+
+This product includes software developed by the NeonREA contributors and is
+licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party components are not bundled with NeonREA. Optional dependencies are
+listed with their licenses in THIRD_PARTY_NOTICES.md and remain under their own
+license terms.

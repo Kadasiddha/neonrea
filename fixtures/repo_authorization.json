@@ -1,0 +1,15 @@
+{
+  "id": "auth-repo-001",
+  "owner": "NeonREA maintainers (fixture is original and owned by this repository)",
+  "statement": "The repository owner authorizes read-only static audit of the bundled sample repository for testing.",
+  "target": {
+    "kind": "local_repo",
+    "root": "sample_repo",
+    "deny_paths": ["private/*"],
+    "max_files": 500,
+    "max_file_bytes": 262144
+  },
+  "granted_at": "2026-12-01T00:00:00Z",
+  "expires_at": "2027-12-01T00:00:00Z",
+  "allowed_observations": ["repo_structure", "repo_manifest"]
+}

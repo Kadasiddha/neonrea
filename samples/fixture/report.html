@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeonREA report: sample_app</title>
+<style>
+:root { color-scheme: light dark; --fg: #1b1f24; --bg: #ffffff; --muted: #57606a; --line: #d0d7de;
+  --head: #f6f8fa; --obs: #1a7f37; --inf: #9a6700; }
+@media (prefers-color-scheme: dark) {
+  :root { --fg: #e6edf3; --bg: #0d1117; --muted: #9198a1; --line: #30363d; --head: #161b22;
+    --obs: #3fb950; --inf: #d29922; }
+}
+body { font: 15px/1.5 system-ui, sans-serif; color: var(--fg); background: var(--bg);
+  max-width: 72rem; margin: 2rem auto; padding: 0 1rem; }
+h1 { font-size: 1.6rem; margin-bottom: .25rem; }
+h2 { font-size: 1.2rem; border-bottom: 1px solid var(--line); padding-bottom: .2rem; margin-top: 2rem; }
+dl.meta { display: grid; grid-template-columns: max-content 1fr; gap: .15rem 1rem; }
+dl.meta dt { color: var(--muted); }
+dl.meta dd { margin: 0; overflow-wrap: anywhere; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { border: 1px solid var(--line); padding: .35rem .5rem; text-align: left; vertical-align: top;
+  overflow-wrap: anywhere; }
+th { background: var(--head); }
+code { font: .88em ui-monospace, monospace; }
+a { color: inherit; }
+.observed { color: var(--obs); font-weight: 600; }
+.inferred { color: var(--inf); font-weight: 600; }
+.muted { color: var(--muted); }
+:target { outline: 2px solid var(--inf); }
+@media print {
+  body { margin: 0; max-width: none; font-size: 11pt; }
+  tr, li { break-inside: avoid; }
+  a { text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<h1>NeonREA analysis report: sample_app</h1>
+<dl class="meta">
+<dt>Tool</dt><dd>neonrea 0.1.0</dd>
+<dt>Schema</dt><dd><code>neonrea.report/0.1</code></dd>
+<dt>Generated</dt><dd>2026-12-19T12:00:00+00:00</dd>
+<dt>Observed</dt><dd>2026-12-19T12:00:00+00:00</dd>
+</dl>
+<h2>Scope</h2>
+<dl class="meta">
+<dt>Authorization</dt><dd>auth-fixture-001</dd>
+<dt>Owner</dt><dd>NeonREA maintainers (fixture is original and owned by this repository)</dd>
+<dt>Statement</dt><dd>The repository owner authorizes read-only observation of the bundled sample app for testing.</dd>
+<dt>Target kind</dt><dd>local_fixture</dd>
+<dt>Root</dt><dd>sample_app</dd>
+<dt>Granted</dt><dd>2026-12-01T00:00:00+00:00</dd>
+<dt>Expires</dt><dd>2027-12-01T00:00:00+00:00</dd>
+<dt>Allowed observations</dt><dd>dom, navigation, resource_metadata</dd>
+<dt>Deny rules</dt><dd>admin/*</dd>
+</dl>
+<h2>Policy</h2>
+<ul>
+<li>Observations were limited to the authorized scope listed below; denied targets were not read.</li>
+<li>Secret-like and personal data were redacted before storage; form values were never recorded.</li>
+<li>Resource contents (scripts, styles, images) were not copied; only size, hash and timestamps were recorded.</li>
+<li>Suggestions are for an independent implementation. Do not reproduce the observed interface, text, levels or assets.</li>
+<li>No scanning, exploit execution, form submission or model inference was performed.</li>
+</ul>
+<h2>Findings (16)</h2>
+<table>
+<thead><tr><th>ID</th><th>Category</th><th>Confidence</th><th>Claim</th><th>Basis</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr id="f-F001"><td>F001</td><td>navigation</td><td class="observed">observed</td><td>4 page(s) are reachable through static links from the entry page.</td><td><span class="muted">-</span></td><td><a href="#ev-E0011">E0011</a></td></tr>
+<tr id="f-F002"><td>F002</td><td>navigation</td><td class="observed">observed</td><td>1 internal link(s) point to missing files: archive.html</td><td><span class="muted">-</span></td><td><a href="#ev-E0003">E0003</a></td></tr>
+<tr id="f-F003"><td>F003</td><td>navigation</td><td class="observed">observed</td><td>Pages link to external origins that were not followed: https://docs.example.org</td><td><span class="muted">-</span></td><td><a href="#ev-E0002">E0002</a></td></tr>
+<tr id="f-F004"><td>F004</td><td>navigation</td><td class="observed">observed</td><td>2 target(s) were denied by the authorization scope and not observed.</td><td>See the denials list in the report; no content from denied targets is recorded.</td><td><a href="#ev-E0011">E0011</a></td></tr>
+<tr id="f-F005"><td>F005</td><td>interface</td><td class="observed">observed</td><td>4/4 page(s) contain a &lt;nav&gt; landmark and 4/4 contain &lt;main&gt;.</td><td><span class="muted">-</span></td><td><a href="#ev-E0001">E0001</a>, <a href="#ev-E0004">E0004</a>, <a href="#ev-E0005">E0005</a>, <a href="#ev-E0006">E0006</a></td></tr>
+<tr id="f-F006"><td>F006</td><td>interface</td><td class="observed">observed</td><td>Form on contact.html uses POST to &#x27;/contact&#x27; with 2 field(s) of type(s) text, textarea.</td><td><span class="muted">-</span></td><td><a href="#ev-E0006">E0006</a></td></tr>
+<tr id="f-F007"><td>F007</td><td>interface</td><td class="observed">observed</td><td>Form on login.html uses POST to &#x27;/session&#x27; with 3 field(s) of type(s) email, hidden, password.</td><td><span class="muted">-</span></td><td><a href="#ev-E0005">E0005</a></td></tr>
+<tr id="f-F008"><td>F008</td><td>accessibility</td><td class="observed">observed</td><td>Images without alt attributes on: index.html</td><td><span class="muted">-</span></td><td><a href="#ev-E0001">E0001</a></td></tr>
+<tr id="f-F009"><td>F009</td><td>accessibility</td><td class="observed">observed</td><td>Pages without an html lang attribute: contact.html</td><td><span class="muted">-</span></td><td><a href="#ev-E0006">E0006</a></td></tr>
+<tr id="f-F010"><td>F010</td><td>accessibility</td><td class="observed">observed</td><td>Form fields without an id, aria-label or placeholder on: contact.html</td><td><span class="muted">-</span></td><td><a href="#ev-E0006">E0006</a></td></tr>
+<tr id="f-F011"><td>F011</td><td>dependencies</td><td class="observed">observed</td><td>3 local resource(s) totalling 390 bytes are referenced.</td><td><span class="muted">-</span></td><td><a href="#ev-E0007">E0007</a>, <a href="#ev-E0008">E0008</a>, <a href="#ev-E0009">E0009</a></td></tr>
+<tr id="f-F012"><td>F012</td><td>dependencies</td><td class="observed">observed</td><td>External resources are loaded from: https://fonts.example.com/css</td><td><span class="muted">-</span></td><td><a href="#ev-E0010">E0010</a></td></tr>
+<tr id="f-F013"><td>F013</td><td>dependencies</td><td class="observed">observed</td><td>Inline scripts are present on: index.html</td><td><span class="muted">-</span></td><td><a href="#ev-E0001">E0001</a></td></tr>
+<tr id="f-F014"><td>F014</td><td>architecture</td><td class="inferred">inferred</td><td>The application is likely a multi-page site in which each page is a separate HTML document.</td><td>4 distinct HTML files are linked with plain anchors.</td><td><a href="#ev-E0011">E0011</a></td></tr>
+<tr id="f-F015"><td>F015</td><td>architecture</td><td class="inferred">inferred</td><td>Part of the interface is probably rendered on the client into an empty mount container.</td><td>index.html: empty element id=root and 2 script tag(s)</td><td><a href="#ev-E0001">E0001</a></td></tr>
+<tr id="f-F016"><td>F016</td><td>architecture</td><td class="inferred">inferred</td><td>The pages declare generator(s): handwritten-fixture 1.0. The tooling may be this, but the meta tag is self-reported.</td><td>&lt;meta name=generator&gt; content.</td><td><a href="#ev-E0001">E0001</a></td></tr>
+</tbody>
+</table>
+<h2>Unknowns</h2>
+<ul>
+<li><strong>external dependency versions and licenses</strong>: External resources were not fetched.</li>
+<li><strong>server or backend technology</strong>: Static files were observed; no server response or headers exist for a local fixture.</li>
+<li><strong>runtime API calls and data flow</strong>: JavaScript was not executed and no browser network traffic was captured.</li>
+<li><strong>data storage</strong>: Storage is not observable from HTML or headers; browser storage was not read.</li>
+<li><strong>authentication mechanism</strong>: A password field exists, but how credentials are verified cannot be observed without submitting the form, which is not done.</li>
+</ul>
+<h2>Independent implementation suggestions</h2>
+<ul>
+<li><strong>S01 Design your own information architecture</strong> (<a href="#f-F001">F001</a>): Plan routes from your product&#x27;s own goals. The observed site has 4 page(s), which only indicates scale; do not reuse its page names, copy or layout.</li>
+<li><strong>S02 Use semantic landmarks consistently</strong> (<a href="#f-F005">F005</a>): Give every page header, nav, main and footer regions so assistive technology can navigate. Write your own markup and styles.</li>
+<li><strong>S03 Build forms with server-side validation</strong> (<a href="#f-F006">F006</a>, <a href="#f-F007">F007</a>): Define fields from your own data model. Validate on the server, protect state-changing requests against CSRF, and never pre-fill sensitive fields.</li>
+<li><strong>S04 Use a vetted authentication library</strong> (<a href="#f-F006">F006</a>, <a href="#f-F007">F007</a>): Do not write credential handling yourself. Use a maintained, licensed library with rate limiting and secure password hashing.</li>
+<li><strong>S05 Fix accessibility gaps in your own build</strong> (<a href="#f-F008">F008</a>, <a href="#f-F009">F009</a>, <a href="#f-F010">F010</a>): Add alt text, a lang attribute and labeled inputs from the start; check with an accessibility linter.</li>
+<li><strong>S06 Choose and record licensed dependencies</strong> (<a href="#f-F011">F011</a>, <a href="#f-F012">F012</a>): Pick dependencies for your own needs, pin their versions, and record each license; self-host where privacy matters. Do not copy the observed bundles.</li>
+<li><strong>S07 Pick an architecture for your requirements</strong> (<a href="#f-F014">F014</a>, <a href="#f-F015">F015</a>, <a href="#f-F016">F016</a>): The inferred rendering model is a data point, not a template. Choose server-rendered, static or client-rendered based on your content and team.</li>
+</ul>
+<h2>Denied targets</h2>
+<ul>
+<li><code>members.html</code>: page declares restricted access; content not recorded</li>
+<li><code>admin/secret.html</code>: path matches deny rule &#x27;admin/*&#x27;</li>
+</ul>
+<h2>Evidence (11)</h2>
+<table>
+<thead><tr><th>ID</th><th>Target</th><th>Type</th><th>Summary</th><th>Confidence</th><th>Limitations</th></tr></thead>
+<tbody>
+<tr id="ev-E0001"><td>E0001</td><td><code>index.html</code></td><td>dom</td><td>Page &#x27;Lantern Notes&#x27; parsed: 9 links, 0 forms, 2 scripts, landmarks [&#x27;footer&#x27;, &#x27;header&#x27;, &#x27;main&#x27;, &#x27;nav&#x27;]</td><td>observed</td><td>Static HTML only; JavaScript was not executed, so runtime-rendered content is not observed.</td></tr>
+<tr id="ev-E0002"><td>E0002</td><td><code>https://docs.example.org</code></td><td>navigation</td><td>External link to https://docs.example.org found on index.html; not followed (outside authorized scope)</td><td>observed</td><td>External origins are never fetched.</td></tr>
+<tr id="ev-E0003"><td>E0003</td><td><code>archive.html</code></td><td>navigation</td><td>Link from index.html to archive.html points to a missing file</td><td>observed</td><td><span class="muted">-</span></td></tr>
+<tr id="ev-E0004"><td>E0004</td><td><code>about.html</code></td><td>dom</td><td>Page &#x27;About Lantern Notes&#x27; parsed: 2 links, 0 forms, 0 scripts, landmarks [&#x27;header&#x27;, &#x27;main&#x27;, &#x27;nav&#x27;]</td><td>observed</td><td>Static HTML only; JavaScript was not executed, so runtime-rendered content is not observed.</td></tr>
+<tr id="ev-E0005"><td>E0005</td><td><code>login.html</code></td><td>dom</td><td>Page &#x27;Sign in&#x27; parsed: 1 links, 1 forms, 0 scripts, landmarks [&#x27;header&#x27;, &#x27;main&#x27;, &#x27;nav&#x27;]</td><td>observed</td><td>Static HTML only; JavaScript was not executed, so runtime-rendered content is not observed.</td></tr>
+<tr id="ev-E0006"><td>E0006</td><td><code>contact.html</code></td><td>dom</td><td>Page &#x27;Contact&#x27; parsed: 1 links, 1 forms, 0 scripts, landmarks [&#x27;main&#x27;, &#x27;nav&#x27;]</td><td>observed</td><td>Static HTML only; JavaScript was not executed, so runtime-rendered content is not observed.</td></tr>
+<tr id="ev-E0007"><td>E0007</td><td><code>assets/app.js</code></td><td>resource_metadata</td><td>Local script assets/app.js: 187 bytes</td><td>observed</td><td>Metadata only; file contents are not copied into the report.</td></tr>
+<tr id="ev-E0008"><td>E0008</td><td><code>assets/logo.svg</code></td><td>resource_metadata</td><td>Local image assets/logo.svg: 114 bytes</td><td>observed</td><td>Metadata only; file contents are not copied into the report.</td></tr>
+<tr id="ev-E0009"><td>E0009</td><td><code>assets/style.css</code></td><td>resource_metadata</td><td>Local stylesheet assets/style.css: 89 bytes</td><td>observed</td><td>Metadata only; file contents are not copied into the report.</td></tr>
+<tr id="ev-E0010"><td>E0010</td><td><code>https://fonts.example.com/css</code></td><td>resource_metadata</td><td>External stylesheet referenced: https://fonts.example.com/css (not fetched)</td><td>observed</td><td>External resources are not fetched; size, version and license are unknown.</td></tr>
+<tr id="ev-E0011"><td>E0011</td><td><code>index.html</code></td><td>navigation</td><td>Navigation graph from index.html: 4 pages, 11 internal links, 1 broken, 1 external origins</td><td>observed</td><td>Only links present in static HTML are followed; script-driven routes are not observed.</td></tr>
+</tbody>
+</table>
+</body>
+</html>

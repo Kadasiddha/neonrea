@@ -1,0 +1,749 @@
+{
+  "schema_version": "neonrea.report/0.1",
+  "tool": {
+    "name": "neonrea",
+    "version": "0.1.0"
+  },
+  "generated_at": "2026-12-19T12:00:00+00:00",
+  "observed_at": "2026-12-19T12:00:00+00:00",
+  "scope": {
+    "authorization_id": "auth-fixture-001",
+    "owner": "NeonREA maintainers (fixture is original and owned by this repository)",
+    "statement": "The repository owner authorizes read-only observation of the bundled sample app for testing.",
+    "target_kind": "local_fixture",
+    "root": "sample_app",
+    "granted_at": "2026-12-01T00:00:00+00:00",
+    "expires_at": "2027-12-01T00:00:00+00:00",
+    "allowed_observations": [
+      "dom",
+      "navigation",
+      "resource_metadata"
+    ],
+    "deny_paths": [
+      "admin/*"
+    ],
+    "max_pages": 20
+  },
+  "policy": [
+    "Observations were limited to the authorized scope listed below; denied targets were not read.",
+    "Secret-like and personal data were redacted before storage; form values were never recorded.",
+    "Resource contents (scripts, styles, images) were not copied; only size, hash and timestamps were recorded.",
+    "Suggestions are for an independent implementation. Do not reproduce the observed interface, text, levels or assets.",
+    "No scanning, exploit execution, form submission or model inference was performed."
+  ],
+  "evidence": [
+    {
+      "id": "E0001",
+      "target": "index.html",
+      "observation_type": "dom",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": "2026-12-19T05:07:09.435736+00:00",
+      "summary": "Page 'Lantern Notes' parsed: 9 links, 0 forms, 2 scripts, landmarks ['footer', 'header', 'main', 'nav']",
+      "reference": "fixture:index.html",
+      "data": {
+        "title": "Lantern Notes",
+        "lang": "en",
+        "meta": {
+          "description": "A tiny note-taking demo used as a NeonREA test fixture.",
+          "generator": "handwritten-fixture 1.0"
+        },
+        "landmarks": {
+          "header": 1,
+          "nav": 1,
+          "main": 1,
+          "footer": 1
+        },
+        "roles": {},
+        "headings": [
+          {
+            "level": "h1",
+            "text": "Your notes"
+          }
+        ],
+        "buttons": [
+          "New note"
+        ],
+        "forms": [],
+        "scripts": [
+          {
+            "src": null,
+            "type": "text/javascript",
+            "module": false,
+            "defer": false,
+            "async": false,
+            "inline_bytes": 55,
+            "inline_sha256": "386761b3cfaea1f262205ea18713ab79057320ec088e0d54d9b41965bdddbc6a"
+          },
+          {
+            "src": "assets/app.js",
+            "type": "module",
+            "module": true,
+            "defer": false,
+            "async": false,
+            "inline_bytes": 0
+          }
+        ],
+        "stylesheets": [
+          "assets/style.css",
+          "https://fonts.example.com/css"
+        ],
+        "images": [
+          {
+            "src": "assets/logo.svg",
+            "has_alt": false
+          }
+        ],
+        "empty_containers": [
+          "root"
+        ],
+        "link_count": 9
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Static HTML only; JavaScript was not executed, so runtime-rendered content is not observed."
+      ],
+      "source": "neonrea.observe_fixture",
+      "permissions_scope": "auth-fixture-001",
+      "redactions": []
+    },
+    {
+      "id": "E0002",
+      "target": "https://docs.example.org",
+      "observation_type": "navigation",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": null,
+      "summary": "External link to https://docs.example.org found on index.html; not followed (outside authorized scope)",
+      "reference": "fixture:index.html",
+      "data": {
+        "from": "index.html"
+      },
+      "confidence": "observed",
+      "limitations": [
+        "External origins are never fetched."
+      ],
+      "source": "neonrea.observe_fixture",
+      "permissions_scope": "auth-fixture-001",
+      "redactions": []
+    },
+    {
+      "id": "E0003",
+      "target": "archive.html",
+      "observation_type": "navigation",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": null,
+      "summary": "Link from index.html to archive.html points to a missing file",
+      "reference": "fixture:index.html",
+      "data": {
+        "from": "index.html",
+        "href": "archive.html"
+      },
+      "confidence": "observed",
+      "limitations": [],
+      "source": "neonrea.observe_fixture",
+      "permissions_scope": "auth-fixture-001",
+      "redactions": []
+    },
+    {
+      "id": "E0004",
+      "target": "about.html",
+      "observation_type": "dom",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": "2026-12-19T05:07:09.460651+00:00",
+      "summary": "Page 'About Lantern Notes' parsed: 2 links, 0 forms, 0 scripts, landmarks ['header', 'main', 'nav']",
+      "reference": "fixture:about.html",
+      "data": {
+        "title": "About Lantern Notes",
+        "lang": "en",
+        "meta": {},
+        "landmarks": {
+          "header": 1,
+          "nav": 1,
+          "main": 1
+        },
+        "roles": {},
+        "headings": [
+          {
+            "level": "h1",
+            "text": "About"
+          }
+        ],
+        "buttons": [],
+        "forms": [],
+        "scripts": [],
+        "stylesheets": [
+          "assets/style.css"
+        ],
+        "images": [],
+        "empty_containers": [],
+        "link_count": 2
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Static HTML only; JavaScript was not executed, so runtime-rendered content is not observed."
+      ],
+      "source": "neonrea.observe_fixture",
+      "permissions_scope": "auth-fixture-001",
+      "redactions": []
+    },
+    {
+      "id": "E0005",
+      "target": "login.html",
+      "observation_type": "dom",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": "2026-12-19T05:07:09.479915+00:00",
+      "summary": "Page 'Sign in' parsed: 1 links, 1 forms, 0 scripts, landmarks ['header', 'main', 'nav']",
+      "reference": "fixture:login.html",
+      "data": {
+        "title": "Sign in",
+        "lang": "en",
+        "meta": {},
+        "landmarks": {
+          "header": 1,
+          "nav": 1,
+          "main": 1
+        },
+        "roles": {},
+        "headings": [
+          {
+            "level": "h1",
+            "text": "Sign in"
+          }
+        ],
+        "buttons": [
+          "Sign in"
+        ],
+        "forms": [
+          {
+            "action": "/session",
+            "method": "post",
+            "fields": [
+              {
+                "tag": "input",
+                "type": "hidden",
+                "name": "csrf",
+                "required": false,
+                "has_label_hint": false,
+                "value_preset": true,
+                "sensitive": true
+              },
+              {
+                "tag": "input",
+                "type": "email",
+                "name": "email",
+                "required": true,
+                "has_label_hint": true,
+                "value_preset": true,
+                "sensitive": false
+              },
+              {
+                "tag": "input",
+                "type": "password",
+                "name": "password",
+                "required": true,
+                "has_label_hint": true,
+                "value_preset": true,
+                "sensitive": true
+              }
+            ]
+          }
+        ],
+        "scripts": [],
+        "stylesheets": [],
+        "images": [],
+        "empty_containers": [],
+        "link_count": 1
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Static HTML only; JavaScript was not executed, so runtime-rendered content is not observed."
+      ],
+      "source": "neonrea.observe_fixture",
+      "permissions_scope": "auth-fixture-001",
+      "redactions": []
+    },
+    {
+      "id": "E0006",
+      "target": "contact.html",
+      "observation_type": "dom",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": "2026-12-19T05:07:09.503010+00:00",
+      "summary": "Page 'Contact' parsed: 1 links, 1 forms, 0 scripts, landmarks ['main', 'nav']",
+      "reference": "fixture:contact.html",
+      "data": {
+        "title": "Contact",
+        "lang": null,
+        "meta": {},
+        "landmarks": {
+          "nav": 1,
+          "main": 1
+        },
+        "roles": {},
+        "headings": [
+          {
+            "level": "h2",
+            "text": "Write to [REDACTED:EMAIL]"
+          }
+        ],
+        "buttons": [
+          "Send"
+        ],
+        "forms": [
+          {
+            "action": "/contact",
+            "method": "post",
+            "fields": [
+              {
+                "tag": "input",
+                "type": "text",
+                "name": "subject",
+                "required": false,
+                "has_label_hint": false,
+                "value_preset": false,
+                "sensitive": false
+              },
+              {
+                "tag": "textarea",
+                "type": "textarea",
+                "name": "message",
+                "required": false,
+                "has_label_hint": true,
+                "value_preset": false,
+                "sensitive": false
+              }
+            ]
+          }
+        ],
+        "scripts": [],
+        "stylesheets": [],
+        "images": [],
+        "empty_containers": [],
+        "link_count": 1
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Static HTML only; JavaScript was not executed, so runtime-rendered content is not observed."
+      ],
+      "source": "neonrea.observe_fixture",
+      "permissions_scope": "auth-fixture-001",
+      "redactions": [
+        "EMAIL"
+      ]
+    },
+    {
+      "id": "E0007",
+      "target": "assets/app.js",
+      "observation_type": "resource_metadata",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": "2026-12-19T05:07:09.552588+00:00",
+      "summary": "Local script assets/app.js: 187 bytes",
+      "reference": "fixture:assets/app.js",
+      "data": {
+        "kind": "script",
+        "bytes": 187,
+        "sha256": "a0dce39e03e71bd4fd162b89701b276e38619e735b3be78fd8154eb338074607",
+        "extension": ".js"
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Metadata only; file contents are not copied into the report."
+      ],
+      "source": "neonrea.observe_fixture",
+      "permissions_scope": "auth-fixture-001",
+      "redactions": []
+    },
+    {
+      "id": "E0008",
+      "target": "assets/logo.svg",
+      "observation_type": "resource_metadata",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": "2026-12-19T05:07:09.606878+00:00",
+      "summary": "Local image assets/logo.svg: 114 bytes",
+      "reference": "fixture:assets/logo.svg",
+      "data": {
+        "kind": "image",
+        "bytes": 114,
+        "sha256": "551e28b9cc77bda703dc67151dd6698588e50c9c464911e74e3a3a2bf688b51c",
+        "extension": ".svg"
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Metadata only; file contents are not copied into the report."
+      ],
+      "source": "neonrea.observe_fixture",
+      "permissions_scope": "auth-fixture-001",
+      "redactions": []
+    },
+    {
+      "id": "E0009",
+      "target": "assets/style.css",
+      "observation_type": "resource_metadata",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": "2026-12-19T05:07:09.585101+00:00",
+      "summary": "Local stylesheet assets/style.css: 89 bytes",
+      "reference": "fixture:assets/style.css",
+      "data": {
+        "kind": "stylesheet",
+        "bytes": 89,
+        "sha256": "5df189c1481d307425db413c75706ce6d32a965d1be44c1ee4f47154336b71eb",
+        "extension": ".css"
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Metadata only; file contents are not copied into the report."
+      ],
+      "source": "neonrea.observe_fixture",
+      "permissions_scope": "auth-fixture-001",
+      "redactions": []
+    },
+    {
+      "id": "E0010",
+      "target": "https://fonts.example.com/css",
+      "observation_type": "resource_metadata",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": null,
+      "summary": "External stylesheet referenced: https://fonts.example.com/css (not fetched)",
+      "reference": "https://fonts.example.com/css",
+      "data": {
+        "kind": "stylesheet",
+        "external": true
+      },
+      "confidence": "observed",
+      "limitations": [
+        "External resources are not fetched; size, version and license are unknown."
+      ],
+      "source": "neonrea.observe_fixture",
+      "permissions_scope": "auth-fixture-001",
+      "redactions": []
+    },
+    {
+      "id": "E0011",
+      "target": "index.html",
+      "observation_type": "navigation",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "source_timestamp": null,
+      "summary": "Navigation graph from index.html: 4 pages, 11 internal links, 1 broken, 1 external origins",
+      "reference": "fixture:index.html",
+      "data": {
+        "pages": [
+          "about.html",
+          "contact.html",
+          "index.html",
+          "login.html"
+        ],
+        "edges": [
+          "about.html -> about.html",
+          "about.html -> index.html",
+          "contact.html -> index.html",
+          "index.html -> about.html",
+          "index.html -> admin/secret.html",
+          "index.html -> archive.html",
+          "index.html -> contact.html",
+          "index.html -> index.html",
+          "index.html -> login.html",
+          "index.html -> members.html",
+          "login.html -> index.html"
+        ],
+        "truncated": false
+      },
+      "confidence": "observed",
+      "limitations": [
+        "Only links present in static HTML are followed; script-driven routes are not observed."
+      ],
+      "source": "neonrea.observe_fixture",
+      "permissions_scope": "auth-fixture-001",
+      "redactions": []
+    }
+  ],
+  "denials": [
+    {
+      "target": "members.html",
+      "reason": "page declares restricted access; content not recorded",
+      "at": "2026-12-19T12:00:00+00:00"
+    },
+    {
+      "target": "admin/secret.html",
+      "reason": "path matches deny rule 'admin/*'",
+      "at": "2026-12-19T12:00:00+00:00"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F001",
+      "category": "navigation",
+      "claim": "4 page(s) are reachable through static links from the entry page.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0011"
+      ],
+      "basis": "",
+      "limitations": [
+        "Routes created only by JavaScript are not visible to this observer."
+      ]
+    },
+    {
+      "id": "F002",
+      "category": "navigation",
+      "claim": "1 internal link(s) point to missing files: archive.html",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0003"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F003",
+      "category": "navigation",
+      "claim": "Pages link to external origins that were not followed: https://docs.example.org",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0002"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F004",
+      "category": "navigation",
+      "claim": "2 target(s) were denied by the authorization scope and not observed.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0011"
+      ],
+      "basis": "See the denials list in the report; no content from denied targets is recorded.",
+      "limitations": []
+    },
+    {
+      "id": "F005",
+      "category": "interface",
+      "claim": "4/4 page(s) contain a <nav> landmark and 4/4 contain <main>.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0001",
+        "E0004",
+        "E0005",
+        "E0006"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F006",
+      "category": "interface",
+      "claim": "Form on contact.html uses POST to '/contact' with 2 field(s) of type(s) text, textarea.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0006"
+      ],
+      "basis": "",
+      "limitations": [
+        "Field values are never recorded; the form was not submitted."
+      ]
+    },
+    {
+      "id": "F007",
+      "category": "interface",
+      "claim": "Form on login.html uses POST to '/session' with 3 field(s) of type(s) email, hidden, password.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0005"
+      ],
+      "basis": "",
+      "limitations": [
+        "Field values are never recorded; the form was not submitted."
+      ]
+    },
+    {
+      "id": "F008",
+      "category": "accessibility",
+      "claim": "Images without alt attributes on: index.html",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0001"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F009",
+      "category": "accessibility",
+      "claim": "Pages without an html lang attribute: contact.html",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0006"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F010",
+      "category": "accessibility",
+      "claim": "Form fields without an id, aria-label or placeholder on: contact.html",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0006"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F011",
+      "category": "dependencies",
+      "claim": "3 local resource(s) totalling 390 bytes are referenced.",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0007",
+        "E0008",
+        "E0009"
+      ],
+      "basis": "",
+      "limitations": []
+    },
+    {
+      "id": "F012",
+      "category": "dependencies",
+      "claim": "External resources are loaded from: https://fonts.example.com/css",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0010"
+      ],
+      "basis": "",
+      "limitations": [
+        "Versions and licenses of external resources are unknown."
+      ]
+    },
+    {
+      "id": "F013",
+      "category": "dependencies",
+      "claim": "Inline scripts are present on: index.html",
+      "confidence": "observed",
+      "evidence_ids": [
+        "E0001"
+      ],
+      "basis": "",
+      "limitations": [
+        "Only size and hash of inline code were recorded."
+      ]
+    },
+    {
+      "id": "F014",
+      "category": "architecture",
+      "claim": "The application is likely a multi-page site in which each page is a separate HTML document.",
+      "confidence": "inferred",
+      "evidence_ids": [
+        "E0011"
+      ],
+      "basis": "4 distinct HTML files are linked with plain anchors.",
+      "limitations": []
+    },
+    {
+      "id": "F015",
+      "category": "architecture",
+      "claim": "Part of the interface is probably rendered on the client into an empty mount container.",
+      "confidence": "inferred",
+      "evidence_ids": [
+        "E0001"
+      ],
+      "basis": "index.html: empty element id=root and 2 script tag(s)",
+      "limitations": []
+    },
+    {
+      "id": "F016",
+      "category": "architecture",
+      "claim": "The pages declare generator(s): handwritten-fixture 1.0. The tooling may be this, but the meta tag is self-reported.",
+      "confidence": "inferred",
+      "evidence_ids": [
+        "E0001"
+      ],
+      "basis": "<meta name=generator> content.",
+      "limitations": []
+    }
+  ],
+  "unknowns": [
+    {
+      "topic": "external dependency versions and licenses",
+      "reason": "External resources were not fetched."
+    },
+    {
+      "topic": "server or backend technology",
+      "reason": "Static files were observed; no server response or headers exist for a local fixture."
+    },
+    {
+      "topic": "runtime API calls and data flow",
+      "reason": "JavaScript was not executed and no browser network traffic was captured."
+    },
+    {
+      "topic": "data storage",
+      "reason": "Storage is not observable from HTML or headers; browser storage was not read."
+    },
+    {
+      "topic": "authentication mechanism",
+      "reason": "A password field exists, but how credentials are verified cannot be observed without submitting the form, which is not done."
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "S01",
+      "title": "Design your own information architecture",
+      "detail": "Plan routes from your product's own goals. The observed site has 4 page(s), which only indicates scale; do not reuse its page names, copy or layout.",
+      "based_on": [
+        "F001"
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "Use semantic landmarks consistently",
+      "detail": "Give every page header, nav, main and footer regions so assistive technology can navigate. Write your own markup and styles.",
+      "based_on": [
+        "F005"
+      ]
+    },
+    {
+      "id": "S03",
+      "title": "Build forms with server-side validation",
+      "detail": "Define fields from your own data model. Validate on the server, protect state-changing requests against CSRF, and never pre-fill sensitive fields.",
+      "based_on": [
+        "F006",
+        "F007"
+      ]
+    },
+    {
+      "id": "S04",
+      "title": "Use a vetted authentication library",
+      "detail": "Do not write credential handling yourself. Use a maintained, licensed library with rate limiting and secure password hashing.",
+      "based_on": [
+        "F006",
+        "F007"
+      ]
+    },
+    {
+      "id": "S05",
+      "title": "Fix accessibility gaps in your own build",
+      "detail": "Add alt text, a lang attribute and labeled inputs from the start; check with an accessibility linter.",
+      "based_on": [
+        "F008",
+        "F009",
+        "F010"
+      ]
+    },
+    {
+      "id": "S06",
+      "title": "Choose and record licensed dependencies",
+      "detail": "Pick dependencies for your own needs, pin their versions, and record each license; self-host where privacy matters. Do not copy the observed bundles.",
+      "based_on": [
+        "F011",
+        "F012"
+      ]
+    },
+    {
+      "id": "S07",
+      "title": "Pick an architecture for your requirements",
+      "detail": "The inferred rendering model is a data point, not a template. Choose server-rendered, static or client-rendered based on your content and team.",
+      "based_on": [
+        "F014",
+        "F015",
+        "F016"
+      ]
+    }
+  ]
+}
