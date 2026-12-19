@@ -25,6 +25,7 @@ After the 0.1.0 release, replace `@main` with `@v0.1.0` to pin the release.
 ```sh
 neonrea analyze --auth fixtures/authorization.json --out out/fixture --now 2026-12-19T12:00:00Z
 neonrea validate out/fixture/report.json
+neonrea export out/fixture/report.json --format html --out out/fixture/report.html   # or csv, sarif
 ```
 Without installing, run `PYTHONPATH=src python3 -m neonrea …` from a clone. Each run writes `report.json` (scope, evidence, findings, unknowns, suggestions, denials) and `report.md`. See [samples/](samples/) for reports generated from the bundled original fixtures, and regenerate them with `python3 scripts/make_samples.py`.
 
@@ -36,6 +37,7 @@ Every run needs an authorization record: who owns the target, what is allowed, a
 | `local_fixture` | A folder of static files: DOM, links, resource sizes and hashes | none |
 | `local_app` | Your own app on loopback (`127.0.0.1`, `::1`, `localhost`) over HTTP | loopback only |
 | `public_url` | One https origin, within path rules and budgets | only with `--allow-network` |
+| `local_repo` | A source repository on disk: structure, license files and dependency manifests (static only) | none |
 
 ```sh
 neonrea analyze --auth targets/my-app.json --out out/app [--browser]
@@ -46,6 +48,8 @@ URL records set:
 - the origin (https, or plain http on loopback only), the entry page, and allowed and denied path globs
 - budgets: `max_pages`, `max_requests`, `max_redirects`, `timeout_s` (total per request), `max_bytes`, `min_interval_s` (at least 0.5 s for public targets), `browser_max_requests`
 - optional owner-listed `seed_routes` such as `#/settings`
+
+Repository records (`local_repo`) set a `root` folder, optional `allowed_paths` and `deny_paths`, and the `max_files` and `max_file_bytes` budgets. See [fixtures/repo_authorization.json](fixtures/repo_authorization.json).
 
 ## Verified capabilities
 Each item below is covered by the test suite, which runs in CI on all platforms in the table below. Browser items are exercised with real Chromium only in the Linux CI job and in local macOS runs.
@@ -65,6 +69,18 @@ Each item below is covered by the test suite, which runs in CI on all platforms 
   - an isolated Chromium context; every request and redirect hop is scope-checked
   - non-GET requests, other origins, WebSockets and over-budget requests are blocked
   - no clicks or typing; client rendering and hash routes are detected
+- **Repository audit:**
+  - reads only within `root`, without following symlinks
+  - skips `.git`, `node_modules`, virtual environments and build output
+  - never opens secret-like files (`.env*`, keys, `*secret*`, `*credential*`); it reports that they exist
+  - parses `package.json`, `pyproject.toml`, `requirements*.txt`, `go.mod` and `Cargo.toml`, recording dependency names and version specifiers only
+  - strips credentials from dependency URLs
+  - detects license files heuristically from their first 2 KB
+- **Suggestions:** generated from original templates, each with a category and a short checklist, and linked to the findings that triggered them. Every template is for building your own implementation, never for reproducing the observed one.
+- **Exports:** `neonrea export` writes a validated report as:
+  - self-contained HTML: no scripts, no external resources, a restrictive Content-Security-Policy, and every value escaped
+  - CSV, with spreadsheet formula injection neutralized
+  - SARIF 2.1.0 for code-scanning tools
 - **Reports:** a validator checks that every finding cites existing evidence, that inferences state a basis, and that suggestions link to findings.
 
 ## Tested platforms

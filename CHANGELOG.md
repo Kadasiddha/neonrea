@@ -4,6 +4,14 @@ All notable changes to NeonREA are documented here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Added
+- `local_repo` target: read-only static audit of a local source repository. It covers structure, license files and dependency manifests (npm, Python, Go, Cargo). Symlinks are not followed, secret-like files are never opened, and credentials in dependency URLs are removed.
+- `neonrea export` with HTML, CSV and SARIF 2.1.0 output. Only validated reports are exported, and they are redacted again first.
+- Suggestion templates: each suggestion now carries a `template_id`, a `category` and a `checklist`. The report schema stays backward compatible.
+
+### Changed
+- Install commands point at `main`.
+
 ## [0.1.0] - unreleased (planned)
 
 ### Added

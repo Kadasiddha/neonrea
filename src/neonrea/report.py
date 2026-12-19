@@ -18,6 +18,10 @@ POLICY = [
     "Suggestions are for an independent implementation. Do not reproduce the observed interface, text, levels or assets.",
     "No scanning, exploit execution, form submission or model inference was performed.",
 ]
+REPO_POLICY = [
+    "Repository audit: files were listed without following symbolic links; secret-like files were recorded by name only and never opened.",
+    "Only dependency names and version specifiers were taken from manifests; URLs were reduced to host and path with credentials removed.",
+]
 
 
 def build_report(scope: Scope, store: EvidenceStore, analysis: Analysis, generated_at: datetime) -> dict[str, Any]:
@@ -27,7 +31,7 @@ def build_report(scope: Scope, store: EvidenceStore, analysis: Analysis, generat
         "generated_at": generated_at.isoformat(),
         "observed_at": store.observed_at,
         "scope": scope.summary(),
-        "policy": POLICY,
+        "policy": POLICY + (REPO_POLICY if scope.kind == "local_repo" else []),
         "evidence": store.to_list(),
         "denials": store.denials,
         # Final pass: nothing derived from observations leaves unredacted.
@@ -35,12 +39,59 @@ def build_report(scope: Scope, store: EvidenceStore, analysis: Analysis, generat
     }
 
 
-def validate_report(report: dict[str, Any]) -> list[str]:
-    """Structural and referential checks. Returns a list of errors (empty means valid)."""
+def _is_str_list(value: Any) -> bool:
+    return isinstance(value, list) and all(isinstance(v, str) for v in value)
+
+
+def _type_errors(report: dict[str, Any]) -> list[str]:
+    """Shape checks, so later checks and the exporters can index the report safely."""
+    errors: list[str] = []
+    if not isinstance(report["scope"], dict):
+        errors.append("'scope' must be an object")
+    else:
+        for key in ("allowed_observations", "deny_paths", "allowed_paths"):
+            if key in report["scope"] and not _is_str_list(report["scope"][key]):
+                errors.append(f"scope '{key}' must be a list of strings")
+    if "tool" in report and not isinstance(report["tool"], dict):
+        errors.append("'tool' must be an object")
+    if not _is_str_list(report["policy"]):
+        errors.append("'policy' must be a list of strings")
+    for key in ("evidence", "denials", "findings", "unknowns", "suggestions"):
+        if not isinstance(report[key], list) or not all(isinstance(item, dict) for item in report[key]):
+            errors.append(f"'{key}' must be a list of objects")
+    if errors:
+        return errors
+    for ev in report["evidence"]:
+        if not isinstance(ev.get("id"), str):
+            errors.append("evidence id must be a string")
+        for key in ("limitations", "redactions"):
+            if key in ev and not _is_str_list(ev[key]):
+                errors.append(f"evidence {ev.get('id')!s:.40} '{key}' must be a list of strings")
+    for f in report["findings"]:
+        if not isinstance(f.get("id"), str):
+            errors.append("finding id must be a string")
+        if "evidence_ids" in f and not _is_str_list(f["evidence_ids"]):
+            errors.append(f"finding {f.get('id')!s:.40} evidence_ids must be a list of strings")
+        if "limitations" in f and not _is_str_list(f["limitations"]):
+            errors.append(f"finding {f.get('id')!s:.40} limitations must be a list of strings")
+    for sg in report["suggestions"]:
+        if "based_on" in sg and not _is_str_list(sg["based_on"]):
+            errors.append(f"suggestion {sg.get('id')!s:.40} based_on must be a list of strings")
+    return errors
+
+
+def validate_report(report: Any) -> list[str]:
+    """Structural and referential checks. Returns a list of errors (empty means valid).
+    Never raises, whatever JSON value it is given."""
+    if not isinstance(report, dict):
+        return ["report must be a JSON object"]
     errors: list[str] = []
     for key in ("schema_version", "generated_at", "observed_at", "scope", "policy", "evidence", "denials", "findings", "unknowns", "suggestions"):
         if key not in report:
             errors.append(f"missing top-level key '{key}'")
+    if errors:
+        return errors
+    errors = _type_errors(report)
     if errors:
         return errors
     if report["schema_version"] != SCHEMA_VERSION:
@@ -82,6 +133,8 @@ def validate_report(report: dict[str, Any]) -> list[str]:
         for fid in s.get("based_on", []):
             if fid not in finding_ids:
                 errors.append(f"suggestion {s.get('id')} cites missing finding {fid}")
+        if "checklist" in s and not (isinstance(s["checklist"], list) and all(isinstance(c, str) for c in s["checklist"])):
+            errors.append(f"suggestion {s.get('id')} checklist must be a list of strings")
     return errors
 
 
@@ -117,7 +170,9 @@ def render_markdown(report: dict[str, Any]) -> str:
     out += [f"- **{u['topic']}**: {u['reason']}" for u in report["unknowns"]] or ["- None recorded."]
     out += ["", "## Independent implementation suggestions", ""]
     for sg in report["suggestions"]:
-        out.append(f"- **{sg['id']} {sg['title']}** ({', '.join(sg['based_on'])}): {sg['detail']}")
+        category = f" [{sg['category']}]" if sg.get("category") else ""
+        out.append(f"- **{sg['id']} {sg['title']}**{category} ({', '.join(sg['based_on'])}): {sg['detail']}")
+        out += [f"  - {step}" for step in sg.get("checklist") or []]
     out += ["", "## Denied targets", ""]
     out += [f"- `{d['target']}`: {d['reason']}" for d in report["denials"]] or ["- None."]
     out += [

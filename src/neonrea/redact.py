@@ -21,6 +21,8 @@ _PATTERNS: list[tuple[str, re.Pattern[str]]] = [
             r"(\s*[=:]\s*[\"']?)([^\s\"'&;,<>]{4,})"
         ),
     ),
+    # scheme://user[:password]@host -> scheme://[REDACTED:URL_CREDENTIALS]@host (before EMAIL, which would eat the host)
+    ("URL_CREDENTIALS", re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://)[^\s/?#@\"'<>\[\]]+@")),
     ("EMAIL", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),
     ("CARD", re.compile(r"\b(?:\d[ -]?){13,16}\b")),
     ("PHONE", re.compile(r"(?<![\w.])\+?\d{1,3}[ .-]?\(?\d{2,4}\)?[ .-]?\d{3,4}[ .-]?\d{3,4}\b")),
@@ -33,6 +35,8 @@ def redact_text(text: str) -> tuple[str, list[str]]:
     for kind, pattern in _PATTERNS:
         if kind == "SECRET_PARAM":
             new = pattern.sub(lambda m: f"{m.group(1)}{m.group(2)}[REDACTED:SECRET]", text)
+        elif kind == "URL_CREDENTIALS":
+            new = pattern.sub(lambda m: f"{m.group(1)}[REDACTED:URL_CREDENTIALS]@", text)
         else:
             new = pattern.sub(f"[REDACTED:{kind}]", text)
         if new != text:

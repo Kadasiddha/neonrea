@@ -298,6 +298,7 @@ class SiteModel:
     browser_requests_evidence: str | None = None
     executor_evidence: list[str] = field(default_factory=list)
     robots: object | None = None  # robots policy from HTTP observation (has .allows(url) and .mode)
+    repo: object | None = None  # RepoModel for "local_repo" targets (see observe_repo)
 
 
 def observe_fixture(scope: Scope, store: EvidenceStore, entry: str = "index.html") -> SiteModel:

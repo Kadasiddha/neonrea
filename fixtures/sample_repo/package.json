@@ -1,0 +1,24 @@
+{
+  "name": "lantern-garden-planner",
+  "version": "0.3.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test tests/"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "^18.3.1",
+    "date-fns": "~3.6.0",
+    "tiny-plot-helper": "*"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0",
+    "eslint": "latest"
+  }
+}

@@ -12,6 +12,7 @@ from urllib.parse import urlparse
 from .evidence import EvidenceStore
 from .observe_fixture import SiteModel
 from .redact import redact_text
+from .templates import select as select_templates
 
 MOUNT_IDS = {"root", "app", "__next", "__nuxt", "svelte", "main-app"}
 
@@ -39,6 +40,9 @@ class Suggestion:
     title: str
     detail: str
     based_on: list[str]
+    template_id: str = ""
+    category: str = ""
+    checklist: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -56,8 +60,8 @@ class Analysis:
         self.findings.append(Finding(id=fid, **kw))
         return fid
 
-    def suggest(self, title: str, detail: str, based_on: list[str]) -> None:
-        self.suggestions.append(Suggestion(f"S{len(self.suggestions) + 1:02d}", title, detail, based_on))
+    def suggest(self, title: str, detail: str, based_on: list[str], **extra) -> None:
+        self.suggestions.append(Suggestion(f"S{len(self.suggestions) + 1:02d}", title, detail, based_on, **extra))
 
     def to_dict(self) -> dict:
         return {
@@ -69,6 +73,9 @@ class Analysis:
 
 def analyze(site: SiteModel, store: EvidenceStore) -> Analysis:
     a = Analysis()
+    if site.kind == "local_repo":
+        _repo_findings(a, site)  # repository audits share no page-based rules
+        return a
     pages = site.pages
     page_ids = [p["evidence"] for p in pages.values()]
     n = len(pages)
@@ -216,22 +223,22 @@ def analyze(site: SiteModel, store: EvidenceStore) -> Analysis:
         a.unknowns.append(Unknown("authentication mechanism", "A password field exists, but how credentials are verified cannot be observed without submitting the form, which is not done."))
 
     # --- independent implementation suggestions -------------------------
-    a.suggest("Design your own information architecture", f"Plan routes from your product's own goals. The observed site has {n} page(s), which only indicates scale; do not reuse its page names, copy or layout.", [f_nav])
-    a.suggest("Use semantic landmarks consistently", "Give every page header, nav, main and footer regions so assistive technology can navigate. Write your own markup and styles.", [f_layout])
-    if form_fids:
-        a.suggest("Build forms with server-side validation", "Define fields from your own data model. Validate on the server, protect state-changing requests against CSRF, and never pre-fill sensitive fields.", form_fids)
-    if has_password:
-        a.suggest("Use a vetted authentication library", "Do not write credential handling yourself. Use a maintained, licensed library with rate limiting and secure password hashing.", form_fids)
-    if a11y_fids:
-        a.suggest("Fix accessibility gaps in your own build", "Add alt text, a lang attribute and labeled inputs from the start; check with an accessibility linter.", a11y_fids)
-    if dep_fids:
-        a.suggest("Choose and record licensed dependencies", "Pick dependencies for your own needs, pin their versions, and record each license; self-host where privacy matters. Do not copy the observed bundles.", dep_fids)
-    if http_fids:
-        a.suggest("Set security headers deliberately", "Decide your own Content-Security-Policy, HSTS, framing and referrer policies and test them; the observed values are not a baseline to copy.", http_fids)
-    if browser_fids:
-        a.suggest("Plan client-side routing and rendering on purpose", "If you render on the client, give each route a real URL, handle direct loads, and keep a server-rendered or static fallback for content that must be indexable.", browser_fids)
-    if arch_fids:
-        a.suggest("Pick an architecture for your requirements", "The inferred rendering model is a data point, not a template. Choose server-rendered, static or client-rendered based on your content and team.", arch_fids)
+    # Finding groups activate templates in templates.py. Keys no template names
+    # (e.g. future "repo_*" groups) are ignored by the selector.
+    groups: dict[str, list[str]] = {
+        "nav": [f_nav],
+        "layout": [f_layout],
+        "forms": form_fids,
+        "auth": form_fids if has_password else [],
+        "a11y": a11y_fids,
+        "deps": dep_fids,
+        "http_headers": http_fids,
+        "client_render": browser_fids,
+        "architecture": arch_fids,
+    }
+    context = {"page_count": n}
+    for tpl, based_on in select_templates(groups, context):
+        a.suggest(tpl.title, tpl.render_detail(context), based_on, template_id=tpl.id, category=tpl.category, checklist=list(tpl.checklist))
     return a
 
 
@@ -288,3 +295,168 @@ _SECURITY = (
     "strict-transport-security", "content-security-policy", "x-content-type-options",
     "x-frame-options", "referrer-policy", "permissions-policy",
 )
+
+
+# --- local_repo (static repository audit) -----------------------------------
+
+# Dependency name -> what its presence suggests. Inferences only; presence is not usage.
+_FRAMEWORK_HINTS = {
+    "react": "a React application or library",
+    "next": "a Next.js application",
+    "vue": "a Vue application",
+    "svelte": "a Svelte application",
+    "@angular/core": "an Angular application",
+    "express": "a Node.js HTTP server (Express)",
+    "fastify": "a Node.js HTTP server (Fastify)",
+    "electron": "an Electron desktop application",
+    "django": "a Django web application",
+    "flask": "a Flask web application",
+    "fastapi": "a FastAPI web service",
+    "actix-web": "a Rust web service (actix-web)",
+    "axum": "a Rust web service (axum)",
+    "github.com/gin-gonic/gin": "a Go web service (Gin)",
+}
+_LOCK_ECOSYSTEMS = {"npm", "python", "cargo", "go"}
+
+
+def _has_lockfile(repo, manifest_path: str, ecosystem: str) -> bool:
+    """A lockfile counts if it sits in the manifest's folder or any parent (workspaces)."""
+    folder = manifest_path.rsplit("/", 1)[0] if "/" in manifest_path else ""
+    for lock in repo.lockfiles:
+        lock_dir = lock["path"].rsplit("/", 1)[0] if "/" in lock["path"] else ""
+        if lock["ecosystem"] == ecosystem and (lock_dir == "" or folder == lock_dir or folder.startswith(lock_dir + "/")):
+            return True
+    return False
+
+
+def _nearest_license(repo, manifest_path: str) -> dict | None:
+    """The license file in the manifest's folder or its closest parent."""
+    folder = manifest_path.rsplit("/", 1)[0] if "/" in manifest_path else ""
+    while True:
+        for lic in repo.license_files:
+            if (lic["path"].rsplit("/", 1)[0] if "/" in lic["path"] else "") == folder:
+                return lic
+        if not folder:
+            return None
+        folder = folder.rsplit("/", 1)[0] if "/" in folder else ""
+
+
+def _listed(items: list[str], limit: int = 10) -> str:
+    return ", ".join(items[:limit]) + (f" (+{len(items) - limit} more)" if len(items) > limit else "")
+
+
+def _repo_findings(a: Analysis, site: SiteModel) -> list[str]:
+    """Findings, unknowns and suggestions for a statically observed source repository."""
+    repo = site.repo
+    fids: list[str] = []
+    sid = repo.structure_evidence if repo else None
+    manifests = [m for m in (repo.manifests if repo else []) if m["data"].get("ecosystem")]
+    if not sid and not manifests:
+        a.unknowns.append(Unknown("everything", "No repository structure or manifest could be observed within the authorized scope."))
+        return fids
+
+    hygiene: list[str] = []
+    if sid:
+        exts = ", ".join(f"{k} ({v})" for k, v in list(repo.extensions.items())[:5]) or "none"
+        f_tree = a.finding(category="architecture", claim=f"{repo.files} file(s) were listed across {len(repo.top_level_dirs)} top-level director(ies); most common extensions: {exts}.", confidence="observed", evidence_ids=[sid], limitations=["Skipped folders (dependencies, build output, VCS metadata) are not counted."])
+        fids.append(f_tree)
+        if repo.truncated:
+            fids.append(a.finding(category="architecture", claim=f"The walk stopped at the max_files budget after {repo.files} file(s); later files were not listed.", confidence="observed", evidence_ids=[sid]))
+        if repo.test_dirs:
+            fids.append(a.finding(category="quality", claim="Test directories are present: " + _listed(repo.test_dirs) + ".", confidence="observed", evidence_ids=[sid], limitations=["Tests were not run; their coverage and status are unknown."]))
+        else:
+            hygiene.append(a.finding(category="quality", claim="No tests directory (tests, test, __tests__, spec) was found.", confidence="observed", evidence_ids=[sid], limitations=["Tests placed beside source files are not detected by directory name."]))
+        if repo.ci_configs:
+            fids.append(a.finding(category="quality", claim="CI workflows present: " + _listed([c["path"] for c in repo.ci_configs]) + ".", confidence="observed", evidence_ids=[sid], limitations=["Workflow contents were hashed, not interpreted; whether CI passes is unknown."]))
+        else:
+            hygiene.append(a.finding(category="quality", claim="No CI configuration was found (GitHub Actions, GitLab CI, CircleCI, Travis, Azure Pipelines, Jenkins and similar).", confidence="observed", evidence_ids=[sid]))
+        if repo.license_files:
+            for lic in repo.license_files:
+                spdx = lic["spdx"]
+                claim = f"License file {lic['path']} declares {spdx}." if spdx not in {"unrecognized", "unreadable"} else f"License file {lic['path']} is present but its license could not be identified ({spdx})."
+                fids.append(a.finding(category="licensing", claim=claim, confidence="observed", evidence_ids=[sid], limitations=["Heuristic match on the first 2 KB; it is not a legal review."]))
+            for m in manifests:
+                declared = m["data"].get("declared_license")
+                lic = _nearest_license(repo, m["path"])
+                if declared and lic and not declared.startswith("file:") and lic["spdx"] not in {declared, "unrecognized", "unreadable"}:
+                    fids.append(a.finding(category="licensing", claim=f"{m['path']} declares license '{declared}', which differs from {lic['path']} ({lic['spdx']}).", confidence="observed", evidence_ids=[sid, m["evidence"]]))
+        if not any("/" not in lic["path"] for lic in repo.license_files):
+            hygiene.append(a.finding(category="licensing", claim="No LICENSE, LICENCE or COPYING file was found at the repository root.", confidence="observed", evidence_ids=[sid]))
+        if repo.readmes:
+            fids.append(a.finding(category="quality", claim="A README is present: " + _listed([r["path"] for r in repo.readmes]) + ".", confidence="observed", evidence_ids=[sid]))
+        if repo.secret_like:
+            hygiene.append(a.finding(category="security", claim=f"{repo.secret_like_count} secret-like file(s) exist in the working tree: {_listed(repo.secret_like)}. Their contents were not read.", confidence="observed", evidence_ids=[sid], limitations=["Git metadata was not read, so whether these files are committed or ignored is unknown."]))
+            a.unknowns.append(Unknown("secret-like files", "Contents were never read, so whether they hold live credentials, and whether they are committed, is unknown."))
+        if repo.escaping_symlinks:
+            fids.append(a.finding(category="security", claim=f"{repo.escaping_symlinks} symbolic link(s) point outside the repository root; they were not followed.", confidence="observed", evidence_ids=[sid]))
+
+    # --- manifests ------------------------------------------------------
+    dep_fids: list[str] = []
+    unbounded_fids: list[str] = []
+    lock_fids: list[str] = []
+    cred_fids: list[str] = []
+    hints: dict[str, list[tuple[str, str]]] = {}
+    for m in manifests:
+        d = m["data"]
+        deps = d.get("dependencies", [])
+        groups: dict[str, int] = {}
+        for dep in deps:
+            groups[dep["group"]] = groups.get(dep["group"], 0) + 1
+        counts = ", ".join(f"{n} {g}" for g, n in sorted(groups.items())) or "no"
+        pins: dict[str, int] = {}
+        for dep in deps:
+            pins[dep["pin"]] = pins.get(dep["pin"], 0) + 1
+        pin_text = ", ".join(f"{n} {k}" for k, n in sorted(pins.items()))
+        dep_fids.append(a.finding(category="dependencies", claim=f"{m['path']} declares {counts} dependenc(ies)" + (f"; specifiers: {pin_text}" if pin_text else "") + ".", confidence="observed", evidence_ids=[m["evidence"]], limitations=["Direct dependencies only; transitive dependencies are not resolved."]))
+        unbounded = [f"{dep['name']} ({dep['spec']})" for dep in deps if dep["pin"] == "unbounded"]
+        if unbounded:
+            unbounded_fids.append(a.finding(category="dependencies", claim=f"{len(unbounded)} dependenc(ies) in {m['path']} are unpinned with no version bound: {_listed(unbounded)}.", confidence="observed", evidence_ids=[m["evidence"]]))
+        creds = [dep["name"] for dep in deps if dep.get("credentials_removed")] + [i["option"] for i in d.get("index_urls", []) if i.get("credentials_removed")]
+        if creds:
+            cred_fids.append(a.finding(category="security", claim=f"{len(creds)} URL(s) in {m['path']} embed credentials ({_listed(creds)}); the credentials were removed before storage.", confidence="observed", evidence_ids=[m["evidence"]]))
+        eco = d.get("ecosystem")
+        lockable = eco in _LOCK_ECOSYSTEMS and m["kind"] != "requirements.txt" and eco != "go"
+        if sid and lockable and deps and not _has_lockfile(repo, m["path"], eco):
+            lock_fids.append(a.finding(category="dependencies", claim=f"No {eco} lockfile was found for {m['path']}, so resolved versions are not recorded in the repository.", confidence="observed", evidence_ids=[sid, m["evidence"]]))
+        if d.get("script_names"):
+            fids.append(a.finding(category="architecture", claim=f"{m['path']} defines script(s): {_listed(d['script_names'], 15)}.", confidence="observed", evidence_ids=[m["evidence"]], limitations=["Only script names were recorded; commands were not read or run."]))
+        runtime = [(k, v) for k, v in (("Python", d.get("requires_python")), ("Go", d.get("go_version")), ("Rust", d.get("rust_version"))) if v]
+        runtime += [(k, v) for k, v in d.get("engines", {}).items()]
+        if runtime:
+            fids.append(a.finding(category="architecture", claim=f"{m['path']} declares runtime requirement(s): " + ", ".join(f"{k} {v}" for k, v in runtime) + ".", confidence="observed", evidence_ids=[m["evidence"]]))
+        if d.get("build_backend"):
+            fids.append(a.finding(category="architecture", claim=f"{m['path']} declares build backend {d['build_backend']}.", confidence="observed", evidence_ids=[m["evidence"]]))
+        for dep in deps:
+            hint = _FRAMEWORK_HINTS.get(dep["name"].casefold())
+            if hint and dep["group"] in {"runtime", "peer"}:
+                hints.setdefault(hint, []).append((m["path"], m["evidence"], dep["name"]))
+    if sid and repo.lockfiles:
+        fids.append(a.finding(category="dependencies", claim="Lockfiles present: " + _listed([lf["path"] for lf in repo.lockfiles]) + ".", confidence="observed", evidence_ids=[sid]))
+    arch_fids = []
+    for hint, sources in sorted(hints.items()):
+        basis = "; ".join(f"'{name}' is a runtime dependency in {path}" for path, _, name in sources)
+        arch_fids.append(a.finding(category="architecture", claim=f"The repository is likely {hint}.", confidence="inferred", evidence_ids=sorted({e for _, e, _ in sources}), basis=basis, limitations=["A declared dependency may be unused; source code was not analysed."]))
+    for m in repo.manifests if repo else []:
+        if m["data"].get("parse_error"):
+            a.unknowns.append(Unknown(f"dependencies in {m['path']}", f"The manifest did not parse ({m['data']['parse_error']})."))
+    if not manifests:
+        a.unknowns.append(Unknown("dependencies", "No supported manifest (package.json, pyproject.toml, requirements*.txt, go.mod, Cargo.toml) was observed."))
+
+    a.unknowns.append(Unknown("runtime behaviour", "Nothing was executed, built or installed; behaviour, performance and network use are not observable statically."))
+    a.unknowns.append(Unknown("transitive dependencies and their licenses", "Only direct dependencies declared in manifests were read; dependency trees and their licenses were not resolved (no network access)."))
+    a.unknowns.append(Unknown("vulnerabilities", "No advisory database was consulted; dependency versions were not checked for known vulnerabilities."))
+    a.unknowns.append(Unknown("source code quality and test results", "Source files were counted, not read; tests and CI were not run."))
+    a.unknowns.append(Unknown("version control history", "Git metadata was skipped, so authorship, history and ignore rules were not examined."))
+
+    # --- suggestions for the owner's own repository ----------------------
+    if unbounded_fids:
+        a.suggest("Bound dependency versions", "Replace '*', 'latest' and unconstrained entries with explicit version ranges or exact pins so installs are reproducible.", unbounded_fids)
+    if lock_fids:
+        a.suggest("Commit a lockfile", "Generate and commit the ecosystem's lockfile so builds resolve the same versions and can be audited.", lock_fids)
+    if cred_fids:
+        a.suggest("Remove credentials from dependency URLs", "Rotate any token that appeared in a manifest, then use a credential helper, environment variable or package-registry auth instead of embedding it in URLs.", cred_fids)
+    if hygiene:
+        a.suggest("Close repository hygiene gaps", "Add what is missing (tests, CI, a license file) and keep secret files out of the tree: ignore them, ship a placeholder example, and rotate anything that may have been committed.", hygiene)
+    if dep_fids:
+        a.suggest("Review dependency licenses and advisories", "Resolve the full dependency tree with the ecosystem's tools, record each license, and run an advisory scan; this report covers direct declarations only.", dep_fids)
+    return fids + dep_fids + unbounded_fids + lock_fids + cred_fids + hygiene + arch_fids

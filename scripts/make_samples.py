@@ -1,6 +1,6 @@
 """Regenerate the sample reports in samples/ from original fixtures only.
 
-* samples/fixture/  : fixtures/sample_app (static fixture observer)
+* samples/fixture/  : fixtures/sample_app (static fixture observer), plus report.html export
 * samples/demo-http/: fixtures/demo_app served on 127.0.0.1:8799 (HTTP observer)
 * samples/demo-browser/: same, plus optional Playwright rendering (skipped if unavailable)
 
@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from neonrea.cli import run  # noqa: E402
+from neonrea.export import to_html  # noqa: E402
 
 NOW = datetime(2026, 12, 19, 12, tzinfo=timezone.utc)
 PORT = 8799
@@ -47,6 +48,7 @@ def main() -> int:
         out = ROOT / "samples"
         r = run(ROOT / "fixtures" / "authorization.json", out / "fixture", now=NOW)
         print("fixture:", len(r["evidence"]), "evidence,", len(r["findings"]), "findings")
+        (out / "fixture" / "report.html").write_text(to_html(r), encoding="utf-8")
         auth = ROOT / "fixtures" / "demo_app_authorization.json"
         r = run(auth, out / "demo-http", now=NOW)
         print("demo-http:", len(r["evidence"]), "evidence,", len(r["findings"]), "findings")

@@ -11,12 +11,14 @@ import ipaddress
 import json
 import posixpath
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path, PurePosixPath
 from urllib.parse import quote, unquote, urljoin, urlparse
 
 FIXTURE_OBSERVATIONS = {"dom", "navigation", "resource_metadata"}
+REPO_OBSERVATIONS = {"repo_structure", "repo_manifest"}
 URL_OBSERVATIONS = FIXTURE_OBSERVATIONS | {"http_response", "browser_render"}
 ALLOWED_OBSERVATIONS = URL_OBSERVATIONS
 LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
@@ -29,6 +31,15 @@ REQUIRED_FIELDS = (
     "expires_at",
     "allowed_observations",
 )
+
+
+OUTSIDE_ALLOWED = "path is outside the authorized path rules"
+
+
+def fold_path(text: str) -> str:
+    """Case- and Unicode-normalized form for path rule matching. File systems may store
+    names decomposed (NFD) while rules are typed composed (NFC), so both sides are NFC."""
+    return unicodedata.normalize("NFC", unicodedata.normalize("NFC", text).casefold())
 
 
 class AuthorizationError(ValueError):
@@ -47,13 +58,16 @@ class Scope:
     auth_id: str
     owner: str
     statement: str
-    kind: str  # "local_fixture" is the only kind implemented in R1
+    kind: str  # "local_fixture" (static site folder) or "local_repo" (source repository audit)
     root: Path
     granted_at: datetime
     expires_at: datetime
     allowed_observations: frozenset[str]
     deny_paths: tuple[str, ...] = field(default_factory=tuple)
     max_pages: int = 50
+    allowed_paths: tuple[str, ...] = ("*",)
+    max_files: int = 5000  # local_repo: files listed before the walk stops
+    max_file_bytes: int = 262_144  # local_repo: largest manifest that is parsed
 
     def check(self, target: str) -> Decision:
         """Decide whether a target (path relative to root, or URL) may be observed."""
@@ -62,20 +76,31 @@ class Scope:
             return Decision(False, f"origin '{parsed.scheme}://{parsed.netloc}' is not in the authorized scope")
         if parsed.netloc:  # protocol-relative URL such as //host/path
             return Decision(False, f"origin '//{parsed.netloc}' is not in the authorized scope")
-        rel = PurePosixPath(parsed.path.lstrip("/"))
+        return self.check_path(parsed.path.lstrip("/"))
+
+    def check_path(self, relative: str) -> Decision:
+        """Decide whether a path relative to root may be read. No URL parsing, so file
+        names containing ':', '#' or '?' are checked as the literal names they are."""
+        rel = PurePosixPath(relative.replace("\\", "/").lstrip("/"))
         if ".." in rel.parts:
             return Decision(False, "path traversal outside the authorized root")
-        resolved = (self.root / rel).resolve()
+        try:
+            resolved = (self.root / rel).resolve()
+        except (OSError, RuntimeError):  # symlink loop (RuntimeError before Python 3.13), unreadable link
+            return Decision(False, "path could not be resolved (symbolic link loop or unreadable link)")
         try:
             canonical = resolved.relative_to(self.root).as_posix()
         except ValueError:
             return Decision(False, "path resolves outside the authorized root")
         # Match deny rules against both the requested and the resolved (symlink-free)
-        # path, case-folded, because file systems may be case-insensitive.
-        candidates = {rel.as_posix().casefold(), canonical.casefold()}
+        # path, case-folded and NFC-normalized, because file systems may be case-insensitive
+        # and may store names in a different Unicode normalization form.
+        candidates = {fold_path(rel.as_posix()), fold_path(canonical)}
         for pattern in self.deny_paths:
-            if any(fnmatch.fnmatchcase(c, pattern.casefold()) for c in candidates):
+            if any(fnmatch.fnmatchcase(c, fold_path(pattern)) for c in candidates):
                 return Decision(False, f"path matches deny rule '{pattern}'")
+        if not any(fnmatch.fnmatchcase(fold_path(canonical), fold_path(p)) for p in self.allowed_paths):
+            return Decision(False, OUTSIDE_ALLOWED)
         return Decision(True, "within authorized scope", canonical)
 
     def permits(self, observation_type: str) -> bool:
@@ -92,7 +117,15 @@ class Scope:
             "expires_at": self.expires_at.isoformat(),
             "allowed_observations": sorted(self.allowed_observations),
             "deny_paths": list(self.deny_paths),
-            "max_pages": self.max_pages,
+            **(
+                {
+                    "allowed_paths": list(self.allowed_paths),
+                    "max_files": self.max_files,
+                    "max_file_bytes": self.max_file_bytes,
+                }
+                if self.kind == "local_repo"
+                else {"max_pages": self.max_pages}
+            ),
         }
 
 
@@ -269,7 +302,7 @@ def _load_url_scope(data: dict, common: dict) -> UrlScope:
     )
     seeds = target.get("seed_routes", [])
     if not isinstance(seeds, list) or len(seeds) > 50 or not all(isinstance(r, str) and HASH_ROUTE.match(r) for r in seeds):
-        raise AuthorizationError("seed_routes must be a list of at most 50 hash routes like '#/lesson/intro'")
+        raise AuthorizationError("seed_routes must be a list of at most 50 hash routes like '#/settings'")
     scope.seed_routes = tuple(seeds)
     entry = scope.check(str(target.get("entry", "/")))
     if not entry.allowed:
@@ -292,7 +325,7 @@ def load_authorization(path: Path, now: datetime) -> Scope | UrlScope:
 
     target = data["target"]
     kind = target.get("kind") if isinstance(target, dict) else None
-    if kind not in {"local_fixture", "public_url", "local_app"}:
+    if kind not in {"local_fixture", "local_repo", "public_url", "local_app"}:
         raise AuthorizationError(f"target kind '{kind}' is not supported")
 
     granted = _parse_time(data["granted_at"], "granted_at")
@@ -301,7 +334,7 @@ def load_authorization(path: Path, now: datetime) -> Scope | UrlScope:
         raise AuthorizationError("authorization is not valid at the observation time")
 
     observations = set(data["allowed_observations"])
-    supported = FIXTURE_OBSERVATIONS if kind == "local_fixture" else URL_OBSERVATIONS
+    supported = {"local_fixture": FIXTURE_OBSERVATIONS, "local_repo": REPO_OBSERVATIONS}.get(kind, URL_OBSERVATIONS)
     unknown = observations - supported
     if unknown:
         raise AuthorizationError(f"unsupported observation types for {kind}: {', '.join(sorted(unknown))}")
@@ -314,16 +347,40 @@ def load_authorization(path: Path, now: datetime) -> Scope | UrlScope:
         expires_at=expires,
         allowed_observations=frozenset(observations),
     )
-    if kind != "local_fixture":
+    if kind not in {"local_fixture", "local_repo"}:
         return _load_url_scope(data, common)
 
     root = (Path(path).parent / target.get("root", "")).resolve()
     if not root.is_dir():
         raise AuthorizationError(f"fixture root does not exist: {root.name}")
+    if kind == "local_repo":
+        return _load_repo_scope(target, common, root)
     return Scope(
         **common,
         kind=kind,
         root=root,
         deny_paths=tuple(target.get("deny_paths", [])),
         max_pages=int(target.get("max_pages", 50)),
+    )
+
+
+def _load_repo_scope(target: dict, common: dict, root: Path) -> Scope:
+    """A source repository on local disk that the owner audits read-only."""
+    if root.parent == root or root == Path.home().resolve():
+        raise AuthorizationError("repository root must be a project folder, not a filesystem or home root")
+    patterns = {}
+    for key, default in (("allowed_paths", ["*"]), ("deny_paths", [])):
+        value = target.get(key, default)
+        if not isinstance(value, list) or len(value) > 200 or not all(isinstance(p, str) and p for p in value):
+            raise AuthorizationError(f"'{key}' must be a list of at most 200 non-empty glob patterns")
+        patterns[key] = tuple(value)
+    return Scope(
+        **common,
+        kind="local_repo",
+        root=root,
+        allowed_paths=patterns["allowed_paths"],
+        deny_paths=patterns["deny_paths"],
+        max_pages=0,
+        max_files=_number(target, "max_files", 5000, 1, 100_000),
+        max_file_bytes=_number(target, "max_file_bytes", 262_144, 1_024, 5_000_000),
     )

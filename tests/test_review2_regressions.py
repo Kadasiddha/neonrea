@@ -84,8 +84,8 @@ class Review2(unittest.TestCase):
     def test_seed_routes_validated(self):
         with self.assertRaises(Exception):
             load_authorization(write_url_auth(self.dir, "http://127.0.0.1:8000", seed_routes=["javascript:alert(1)"]), NOW)
-        scope = load_authorization(write_url_auth(self.dir, "http://127.0.0.1:8000", seed_routes=["#/lesson/a-1"]), NOW)
-        self.assertEqual(scope.seed_routes, ("#/lesson/a-1",))
+        scope = load_authorization(write_url_auth(self.dir, "http://127.0.0.1:8000", seed_routes=["#/page/a-1"]), NOW)
+        self.assertEqual(scope.seed_routes, ("#/page/a-1",))
 
 
 @unittest.skipIf(SKIP, SKIP or "")
@@ -116,15 +116,15 @@ class Review2Browser(unittest.TestCase):
 
     def test_seed_routes_rendered_and_button_navigation_reported(self):
         app = """const r=document.getElementById('root');
-r.innerHTML='<main><h1>'+(location.hash||'home')+'</h1><button>Open lesson</button></main>';"""
+r.innerHTML='<main><h1>'+(location.hash||'home')+'</h1><button>Open page</button></main>';"""
         routes = {"/": Route(200, '<html lang="en"><title>B</title><div id="root"></div><script src="/a.js"></script></html>'),
                   "/a.js": Route(200, app, ctype="text/javascript")}
         with LocalServer(routes) as server:
-            report = run(write_url_auth(self.dir, server.origin, respect_robots=False, seed_routes=["#/lesson/x"]),
+            report = run(write_url_auth(self.dir, server.origin, respect_robots=False, seed_routes=["#/page/x"]),
                          self.dir / "o", now=NOW, browser=True)
         claims = " ".join(f["claim"] for f in report["findings"])
         self.assertIn("buttons but no links", claims)
-        self.assertIn("owner-listed route(s) were rendered: /lesson/x", claims)
+        self.assertIn("owner-listed route(s) were rendered: /page/x", claims)
         self.assertIn("routes reachable only through buttons", {u["topic"] for u in report["unknowns"]})
 
 

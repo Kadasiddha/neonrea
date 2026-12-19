@@ -1,4 +1,9 @@
-"""Command line: `neonrea analyze --auth AUTH.json --out DIR [--allow-network] [--browser] [--executor EXE]`."""
+"""Command line.
+
+* `neonrea analyze --auth AUTH.json --out DIR [--allow-network] [--browser] [--executor EXE]`
+* `neonrea validate REPORT.json`
+* `neonrea export REPORT.json --format {html,csv,sarif} --out FILE`
+"""
 
 from __future__ import annotations
 
@@ -35,7 +40,13 @@ def run(
     now = now or datetime.now(timezone.utc)
     scope = load_authorization(auth, now)
     store = EvidenceStore(permissions_scope=scope.auth_id, observed_at=now)
-    if isinstance(scope, Scope):
+    if isinstance(scope, Scope) and scope.kind == "local_repo":
+        if browser or executor or allow_network:
+            raise AuthorizationError("repository audits are local and static: --allow-network, --browser and --executor are refused")
+        from .observe_repo import observe_repo
+
+        site = observe_repo(scope, store)
+    elif isinstance(scope, Scope):
         if browser or executor:
             raise AuthorizationError("browser observation applies to URL targets only")
         site = observe_fixture(scope, store, entry=entry)
@@ -66,10 +77,32 @@ def run(
     return report
 
 
+def _export(report_path: Path, fmt: str, out: Path) -> int:
+    from .export import to_csv, to_html, to_sarif
+
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        if fmt == "html":
+            text = to_html(report)
+        elif fmt == "csv":
+            text = to_csv(report)
+        else:
+            text = json.dumps(to_sarif(report), indent=2, ensure_ascii=False) + "\n"
+    except Exception as exc:  # noqa: BLE001 - malformed input must end in a clean error, never a traceback
+        print(f"error: {exc}" if isinstance(exc, (OSError, ValueError)) else f"error: report could not be exported ({type(exc).__name__}: {exc})", file=sys.stderr)
+        return 1
+    out.parent.mkdir(parents=True, exist_ok=True)
+    # newline="" keeps the CSV writer's CRLF row endings intact on every platform.
+    with open(out, "w", encoding="utf-8", newline="" if fmt == "csv" else None) as fh:
+        fh.write(text)
+    print(out)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="neonrea", description="Authorized, evidence-grounded application analysis.")
     sub = parser.add_subparsers(dest="command", required=True)
-    p = sub.add_parser("analyze", help="Analyze an authorized local fixture or URL target.")
+    p = sub.add_parser("analyze", help="Analyze an authorized local fixture, local repository or URL target.")
     p.add_argument("--auth", type=Path, required=True, help="Authorization record (JSON).")
     p.add_argument("--out", type=Path, required=True, help="Output folder for report.json and report.md.")
     p.add_argument("--entry", default="index.html", help="Entry page for local fixtures (URL targets use the record's entry).")
@@ -81,7 +114,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--ca-file", help="PEM bundle of trusted root CAs for HTTPS (verification is never disabled).")
     v = sub.add_parser("validate", help="Validate an existing report.json.")
     v.add_argument("report", type=Path)
+    x = sub.add_parser("export", help="Export a validated report.json as HTML, CSV or SARIF.")
+    x.add_argument("report", type=Path)
+    x.add_argument("--format", required=True, choices=["html", "csv", "sarif"])
+    x.add_argument("--out", type=Path, required=True, help="Output file.")
     args = parser.parse_args(argv)
+
+    if args.command == "export":
+        return _export(args.report, args.format, args.out)
 
     if args.command == "validate":
         errors = validate_report(json.loads(args.report.read_text(encoding="utf-8")))

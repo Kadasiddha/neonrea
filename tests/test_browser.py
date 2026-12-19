@@ -34,7 +34,7 @@ SPA = """<!DOCTYPE html><html lang="en"><head><title>SPA</title>
 APP_JS = """// BUNDLESOURCEMARKER must never be stored
 const root = document.getElementById('root');
 const route = location.hash || '#/';
-root.innerHTML = '<nav><a href="#/">Home</a> <a href="#/lesson/1">L1</a> <a href="#/lesson/2">L2</a></nav>'
+root.innerHTML = '<nav><a href="#/">Home</a> <a href="#/page/1">L1</a> <a href="#/page/2">L2</a></nav>'
   + '<main><h1>Route ' + route + '</h1><img src="https://cdn.evil.example/pixel.gif" alt=""></main>';
 fetch('https://api.evil.example/track').catch(() => {});
 fetch('/api/data', {method: 'POST', body: 'x'}).catch(() => {});
@@ -64,9 +64,9 @@ class BrowserObservation(unittest.TestCase):
         self.assertLessEqual(req["data"]["allowed_requests"], 50)
         claims = " ".join(f["claim"] for f in report["findings"])
         self.assertIn("rendered on the client", claims)
-        self.assertIn("#/lesson/1", claims)
+        self.assertIn("#/page/1", claims)
         visited = req["data"]["pages_visited"]
-        self.assertIn(server.origin + "/#/lesson/2", visited)
+        self.assertIn(server.origin + "/#/page/2", visited)
         client = next(f for f in report["findings"] if "JavaScript filled" in f["claim"])
         self.assertEqual(client["confidence"], "observed")
 

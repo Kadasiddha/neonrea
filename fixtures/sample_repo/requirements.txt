@@ -1,0 +1,5 @@
+# Pinned runtime requirements for the helper scripts (fixture data, all names invented).
+rich==13.7.1
+click>=8.1  # unbounded above on purpose
+--extra-index-url https://ci-reader:FAKE_INDEX_PASSWORD_789@packages.example.invalid/simple
+garden-shared @ git+https://deploy-bot:FAKE_TOKEN_DO_NOT_LEAK_456@git.example.invalid/lantern/garden-shared.git@v0.2.0
